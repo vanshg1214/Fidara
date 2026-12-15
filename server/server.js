@@ -102,7 +102,7 @@ const app = express();
 app.use((req, res, next) => {
   if (req.query && req.query.__route_debug === '1') {
     const h = {}; Object.keys(req.headers).filter((k) => /url|path|matched|route|invoke|forwarded-(host|proto)|original/i.test(k) && !/token|auth|cookie|secret|signature/i.test(k)).forEach((k) => { h[k] = req.headers[k]; });
-    return res.json({ url: req.url, originalUrl: req.originalUrl, headers: h });
+    return res.json({ url: req.url, originalUrl: req.originalUrl, headers: h, names: Object.keys(req.headers) });
   }
   next();
 });
