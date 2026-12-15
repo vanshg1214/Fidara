@@ -5,9 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F3325">
 <meta name="description" content="Register your Fidara box and download the app icon to your phone for instant access to Charlotte's 10 puppy training courses.">
-<title>Register & Download Fidara App</title>
+<title>Get started · Fidara</title>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* 1. Opened inside the installed app (an old link, or iPhone keeping this page's address as the icon's address):
+      go to the app itself, never show registration again in here.
+   2. Otherwise use the customer's personal manifest once we know them, so the icon they add opens their account. */
+(function () {
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var m = location.hash.match(/^#\/back\/([\w-]+\.[a-f0-9]{32})$/), t = m ? m[1] : '';
+  if (!t) { try { t = JSON.parse(localStorage.getItem('fidara_token')) || ''; } catch (e) {} }
+  if (!/^[\w-]+\.[a-f0-9]{32}$/.test(t)) t = '';
+  if (standalone) { location.replace('/?source=pwa' + (t ? '#/back/' + t : '')); return; }
+  var l = document.createElement('link'); l.rel = 'manifest';
+  l.href = t ? '/m/' + t + '/manifest.webmanifest' : '/manifest.webmanifest';
+  document.head.appendChild(l);
+})();
+</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -151,6 +165,7 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
 
 /* Instruction tabs */
 .inst-tabs{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
 .inst-tab{
   flex:1 1 auto;background:#fff;border:1.5px solid #CBD3C7;border-radius:999px;
   padding:8px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
@@ -177,7 +192,7 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
   border:2px solid var(--forest);border-radius:4px;position:relative;margin:0 2px;
 }
 .share-icon::after{
-  content:"↑";position:absolute;top:-8px;left:2px;font-weight:900;font-size:13px;color:var(--forest);
+  content:"";position:absolute;top:-7px;left:6px;width:2px;height:11px;background:var(--forest);border-radius:1px;
 }
 
 /* Toast */
@@ -185,8 +200,8 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
   position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));
   transform:translateX(-50%);background:var(--deep);color:#fff;
   font-family:'Poppins',sans-serif;font-weight:600;font-size:14.5px;
-  border-radius:999px;padding:12px 24px;box-shadow:var(--shadow);
-  max-width:calc(100vw - 32px);z-index:99;text-align:center;
+  border-radius:18px;padding:12px 24px;box-shadow:var(--shadow);
+  max-width:calc(100vw - 32px);z-index:99;text-align:center;line-height:1.35;width:max-content;font-size:15px
 }
 
 .foot{text-align:center;color:var(--muted);font-size:13px;padding:20px 18px 30px}
@@ -216,7 +231,7 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
         <div id="existingDesc" style="font-size:13.5px;color:#28633B"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="pill sun small" id="bUseExisting" style="min-height:38px;padding:6px 14px;font-size:13.5px">Continue to Download →</button>
+        <button type="button" class="pill sun small" id="bUseExisting" style="min-height:38px;padding:6px 14px;font-size:13.5px">Continue to install →</button>
         <button type="button" class="pill line small" id="bClearExisting" style="min-height:38px;padding:6px 14px;font-size:13.5px;border-color:#58B478;color:#0F4A23">Clear & Start Fresh</button>
       </div>
     </div>
@@ -267,9 +282,10 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
       </button>
 
       <p style="font-size:13.5px;color:var(--muted);text-align:center;margin:12px 0 0">
-        Already registered? <a href="javascript:void(0)" id="linkSkipToInstall">Go straight to app icon download</a>
+        Already registered? <a href="javascript:void(0)" id="linkSkipToInstall">Open your account with an email code</a>
       </p>
     </form>
+    <div id="signinBox" hidden></div>
   </section>
 
   <!-- ================= STEP 2: DOWNLOAD / INSTALLED SCREEN ================= -->
@@ -283,16 +299,16 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
 
     <!-- Reg confirmation banner -->
     <div class="msg ok" id="regSuccessMsg" style="text-align:left;margin-bottom:18px">
-      <b>✓ Registration complete!</b>
+      <b>Registration complete</b>
       <div id="regSuccessDetail" style="margin-top:2px">Your 10 puppy courses are now activated.</div>
     </div>
 
     <!-- STATE A: Icon Already Downloaded -->
     <div id="boxInstalled" hidden>
       <div class="status-banner installed">
-        <div class="sb-icon">✓</div>
+        <div class="sb-icon"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
         <div>
-          <b>Icon Downloaded ✓</b>
+          <b>Fidara is installed</b>
           <p>Fidara is installed on your device. Tap below to launch your courses anytime.</p>
         </div>
       </div>
@@ -303,41 +319,39 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
     <!-- STATE B: Icon Ready to Download -->
     <div id="boxNotInstalled">
       <div class="status-banner not-installed">
-        <div class="sb-icon">⚠️</div>
+        <div class="sb-icon"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v5"/><path d="M12 16.5h.01"/></svg></div>
         <div>
-          <b>App is not installed yet</b>
-          <p>Fidara app icon is not on your device yet. Follow the steps below to install it so you can open your courses with 1 tap.</p>
+          <b>Install the Fidara app</b>
+          <p>Add Fidara to your home screen so your courses open in one tap.</p>
         </div>
       </div>
 
       <!-- Android / Chrome / Desktop PWA Trigger -->
       <button class="pill sun" id="bDownloadIcon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download App Icon
+        Install Fidara
       </button>
 
       <!-- Platform Selection Tabs -->
       <div style="margin:22px 0 10px;text-align:left">
         <label class="f" style="font-size:13.5px;color:var(--muted)">Installation instructions for:</label>
         <div class="inst-tabs" role="tablist">
-          <button class="inst-tab active" id="tabIos" type="button">📱 iPhone / iPad</button>
-          <button class="inst-tab" id="tabAndroid" type="button">🤖 Android Phone</button>
-          <button class="inst-tab" id="tabDesktop" type="button">💻 Computer / Mac</button>
+          <button class="inst-tab active" id="tabIos" type="button">iPhone / iPad</button>
+          <button class="inst-tab" id="tabAndroid" type="button">Android</button>
+          <button class="inst-tab" id="tabDesktop" type="button">Computer</button>
         </div>
       </div>
 
       <!-- iOS Safari Instructions -->
-      <div class="inst-box" id="guideIos">
-        <h3>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          How to install on iPhone & iPad (Safari):
-        </h3>
-        <ol class="inst-steps">
-          <li>At the bottom of Safari, tap the <b>Share</b> button <span class="share-icon" aria-hidden="true"></span>.</li>
-          <li>Scroll down the menu and tap <b>Add to Home Screen ➕</b>.</li>
-          <li>Tap <b>Add</b> in the top-right corner. The Fidara icon will appear on your screen!</li>
-        </ol>
-        <div class="inst-tip">💡 <b>Note:</b> Apple requires using Safari to add web apps to your iPhone home screen.</div>
+      <div id="guideIos">
+        <!-- Filled by ios-guide.js. Plain steps stay here in case the script cannot run. -->
+        <div class="inst-box">
+          <ol class="inst-steps">
+            <li>In Safari, tap <b>Share</b> (on iOS 26 tap <b>•••</b> first, then Share).</li>
+            <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+            <li>Tap <b>Add</b>, then open <b>Fidara</b> from your home screen.</li>
+          </ol>
+        </div>
       </div>
 
       <!-- Android Instructions -->
@@ -347,7 +361,7 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
           How to install on Android (Chrome / Samsung):
         </h3>
         <ol class="inst-steps">
-          <li>Tap the yellow <b>“Download App Icon”</b> button above.</li>
+          <li>Tap the yellow <b>“Install Fidara”</b> button above.</li>
           <li>If the prompt doesn't appear, tap the <b>three dots (⋮)</b> in the top-right corner of Chrome.</li>
           <li>Select <b>“Install app”</b> or <b>“Add to Home screen”</b>.</li>
           <li>Tap <b>Install</b> to confirm. Fidara is now installed!</li>
@@ -384,6 +398,8 @@ label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="signin.js"></script>
+<script src="ios-guide.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const TERMS_VERSION = 'draft-2';
@@ -412,8 +428,36 @@ function toast(msg, ms) {
 }
 
 // Check installation
+// The installed app reports each launch to the server (/api/app-opened), so this page can ask whether the
+// Fidara icon has really been opened on any of the customer's devices. That works on iPhone too, which has no API for it.
+let appVerified = null;   // null = not asked yet, else the server's { installed, platforms, ... }
+async function askServerInstalled() {
+  const t = store.get('fidara_token', '');
+  if (!t || (appVerified && appVerified.installed)) return appVerified;
+  try {
+    const r = await postJSON('/api/restore', { token: t }, 8000);
+    if (r.ok) { const j = await r.json(); appVerified = j.app || { installed: false }; if (appVerified.installed) store.set('fidara_install_done', 1); }
+  } catch (e) {}
+  return appVerified;
+}
+// While Step 2 is on screen, keep checking, so the page turns green by itself once the customer opens the icon.
+let installPoll = null;
+function watchInstall() {
+  clearInterval(installPoll);
+  installPoll = setInterval(async () => {
+    if ($('stepInstall').hidden) return clearInterval(installPoll);
+    if (document.hidden) return;
+    const was = !!(appVerified && appVerified.installed);
+    await askServerInstalled();
+    if (!was && appVerified && appVerified.installed) { clearInterval(installPoll); updateInstallState(); toast('Fidara is installed. You are all set.', 4000); }
+  }, 5000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('stepInstall').hidden) { appVerified = appVerified && appVerified.installed ? appVerified : null; updateInstallState(); } });
 async function checkInstalled() {
   if (isStandalone()) return true;
+  const sv = await askServerInstalled();
+  if (sv && sv.installed) return true;
+  if (isIOS) return store.get('fidara_install_done') === 1; // an iPhone cannot be asked, so trust the customer's tap on 'I added Fidara'
   if (installEvt) {
     store.del('fidara_install_done');
     return false;
@@ -459,13 +503,13 @@ function showStep(step) {
     $('stepInstall').hidden = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else {
-    $('stepPill').textContent = 'Step 2 of 2 · Download Icon';
+    $('stepPill').textContent = 'Step 2 of 2 · Install the app';
     $('headerTitle').innerHTML = 'Add <em class="serif">Fidara</em> to your phone';
     $('headerSub').textContent = 'Your courses are ready. Put the icon on your screen so training is just one tap away.';
     $('stepRegister').hidden = true;
     $('stepInstall').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    updateInstallState();
+    updateInstallState(); watchInstall();
   }
 }
 
@@ -481,8 +525,28 @@ if ($('tabIos')) $('tabIos').onclick = () => setTab('ios');
 if ($('tabAndroid')) $('tabAndroid').onclick = () => setTab('android');
 if ($('tabDesktop')) $('tabDesktop').onclick = () => setTab('desktop');
 
+let iosGuide = null;
+function mountIosGuide() {
+  if (iosGuide || !window.FidaraIosGuide) return;
+  iosGuide = FidaraIosGuide.mount($('guideIos'), {
+    onAdded: () => { store.set('fidara_install_done', 1); updateInstallState(); toast('Now open Fidara from your home screen.', 5000); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    copyUrl: () => { const t = store.get('fidara_token', ''); return location.origin + (t ? '/install?s=2#/back/' + t : '/install'); }
+  });
+}
 async function updateInstallState() {
   const installed = await checkInstalled();
+  mountIosGuide();
+  if (isIOS) { // iPhone: the icon cannot be opened from Safari, so point to the home screen instead
+    $('boxInstalled').querySelector('b').textContent = 'Fidara is on your home screen';
+    $('boxInstalled').querySelector('p').textContent = 'Close Safari and tap the Fidara icon on your home screen. Your courses open there, starting with Charlotte’s welcome.';
+    $('bOpenInstalled').className = 'pill line';
+  }
+  if (iosGuide) iosGuide.refresh();
+  if (appVerified && appVerified.installed) { // confirmed by the app itself
+    const pl = (appVerified.platforms || []).filter(p => p !== 'Other');
+    $('boxInstalled').querySelector('b').textContent = 'Fidara is installed';
+    $('boxInstalled').querySelector('p').textContent = 'Opened from the home screen' + (pl.length ? ' on your ' + pl.join(' and ') : '') + '. Use the Fidara icon to continue your courses.';
+  }
   if (installed) {
     $('boxInstalled').hidden = false;
     $('boxNotInstalled').hidden = true;
@@ -505,13 +569,49 @@ async function updateInstallState() {
   const reg = store.get('fidara_reg', null);
   if (reg && reg.name) {
     $('regSuccessDetail').textContent = (reg.dog || 'Your puppy') + '’s 10 courses are activated. A return link was emailed to ' + reg.email + '.';
-    $('bOpenInstalled').textContent = 'Start Course 1: Name recognition with ' + (reg.dog || 'puppy') + ' →';
+    $('bOpenInstalled').textContent = isIOS ? 'Or continue in Safari →' : 'Start Course 1: Name recognition with ' + (reg.dog || 'puppy') + ' →';
   }
+}
+
+// The account is on this phone: reload this page as Step 2 with the token in the address.
+// The reload makes the page use the personal manifest from the start, and keeps the token in the address
+// in case the phone (iPhone) saves the current address as the icon's start address.
+function goToStep2(t) {
+  if (t) location.replace('/install?s=2#/back/' + t);
+  else { showStep('install'); }
+}
+function saveAccount(j) {
+  const reg = Object.assign({}, j.reg, { synced: true });
+  store.set('fidara_reg', reg);
+  if (Array.isArray(j.done)) store.set('fidara_done', j.done);
+  if (j.reviewUsed) store.set('fidara_review_used', j.reviewUsed);
+  if (j.done && j.done.length) store.set('fidara_intro_seen', 1);
+  saveToken(j.token);
+}
+function saveToken(t) {
+  if (!t) return;
+  store.set('fidara_token', t);
+  try { document.cookie = 'fidara_token=' + encodeURIComponent(t) + '; path=/; max-age=315360000; SameSite=Lax'; } catch (e) {}
+}
+function openSignin(email, autoSend) {
+  $('regForm').hidden = true;
+  FidaraSignin.mount($('signinBox'), {
+    email, autoSend,
+    onDone: (j) => { saveAccount(j); toast('Welcome back! Your account is on this phone.', 3000); goToStep2(j.token); },
+    onCancel: () => { $('regForm').hidden = false; }
+  });
+}
+async function postJSON(url, body, ms) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const tm = ctl && setTimeout(() => ctl.abort(), ms || 15000);
+  try { return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal }); }
+  finally { if (tm) clearTimeout(tm); }
 }
 
 // Registration Form Submission
 $('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if ($('bSubmitReg').disabled) return;
   const f = {
     name: $('rName').value.trim(),
     email: $('rEmail').value.trim(),
@@ -528,14 +628,9 @@ $('regForm').addEventListener('submit', async (e) => {
     : f.receipt.length < 3 ? 'Please enter the receipt or order number from your box.'
     : !$('rConsent').checked ? 'Please tick the authorization checkbox to register.' : '';
 
-  $('regErr').innerHTML = '';
-  if (err) {
-    const d = document.createElement('div');
-    d.className = 'msg err';
-    d.textContent = err;
-    $('regErr').appendChild(d);
-    return;
-  }
+  const showErr = (m) => { $('regErr').innerHTML = ''; if (!m) return; const d = document.createElement('div'); d.className = 'msg err'; d.textContent = m; $('regErr').appendChild(d); };
+  showErr(err);
+  if (err) return;
 
   $('bSubmitReg').disabled = true;
   $('bSubmitReg').textContent = 'Registering your box…';
@@ -549,36 +644,29 @@ $('regForm').addEventListener('submit', async (e) => {
     at: new Date().toISOString()
   });
 
-  try {
-    const r = await fetch(REGISTER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(regData)
-    });
+  let r = null, j = {};
+  try { r = await postJSON(REGISTER_URL, regData, 15000); j = await r.json().catch(() => ({})); } catch (x) { r = null; }
+  $('bSubmitReg').disabled = false;
+  $('bSubmitReg').textContent = 'Register & Continue to App Download →';
 
-    if (r.status === 429) throw new Error('Too many attempts. Please try again later.');
-    if (!r.ok) throw new Error('Could not register. Please check your form details.');
-
-    const j = await r.json();
+  // Problems the customer can fix: say so and stay on the form.
+  if (r && r.status === 400) return showErr(j.error || 'Please check the form and try again.');
+  if (r && r.status === 429) return showErr('Too many attempts from this connection. Please wait a little and try again.');
+  // Email already registered: prove it is theirs with a code, then the account comes to this phone.
+  if (r && r.ok && j.existing) { openSignin(f.email, true); return toast('That email is already registered. We emailed you a code.', 5000); }
+  if (r && r.ok && j.token) {
     regData.synced = true;
     store.set('fidara_reg', regData);
-    if (j.token) {
-      store.set('fidara_token', j.token);
-      try { document.cookie = 'fidara_token=' + encodeURIComponent(j.token) + '; path=/; max-age=315360000; SameSite=Lax'; } catch (e) {}
-    }
-
-    toast('🎉 Welcome, ' + f.name + '! Box registered successfully.', 4000);
-    showStep('install');
-  } catch (err) {
-    // If offline or network error, save locally so customer is not blocked
-    regData.synced = false;
-    store.set('fidara_reg', regData);
-    toast('Saved on this phone! Let’s add the app icon.', 4000);
-    showStep('install');
-  } finally {
-    $('bSubmitReg').disabled = false;
-    $('bSubmitReg').textContent = 'Register & Continue to App Download →';
+    saveToken(j.token);
+    toast('Welcome, ' + f.name.split(' ')[0] + '. Your box is registered.', 3000);
+    return goToStep2(j.token);
   }
+  // Offline or the server is having trouble: keep the details on this phone so the customer is not blocked.
+  // The app sends them again later (it retries until the server answers).
+  regData.synced = false;
+  store.set('fidara_reg', regData);
+  toast('Saved on this phone! We will finish signing you up when you are online.', 4500);
+  showStep('install');
 });
 
 // PWA install prompt handler
@@ -594,7 +682,7 @@ window.addEventListener('appinstalled', () => {
   installEvt = null;
   store.set('fidara_install_done', 1);
   updateInstallState();
-  toast('🎉 Icon installed! Fidara is now on your home screen.');
+  toast('Fidara is installed on your home screen.');
 });
 
 $('bDownloadIcon').onclick = async () => {
@@ -605,7 +693,7 @@ $('bDownloadIcon').onclick = async () => {
       if (outcome === 'accepted') {
         store.set('fidara_install_done', 1);
         updateInstallState();
-        toast('🎉 Icon installed! Open Fidara from your home screen.');
+        toast('Fidara is installed. Open it from your home screen.');
       }
     } catch (e) {}
     installEvt = null;
@@ -626,46 +714,43 @@ $('bReinstall').onclick = () => {
   toast('Ready to reinstall. Follow the instructions below.');
 };
 
-$('linkSkipToInstall').onclick = () => {
-  showStep('install');
-};
+$('linkSkipToInstall').onclick = () => openSignin($('rEmail').value.trim(), false);
 
-$('bStartOver').onclick = () => {
-  store.del('fidara_reg');
-  store.del('fidara_token');
-  store.del('fidara_install_done');
-  $('regForm').reset();
-  selectedAge = '';
-  [...$('ages').children].forEach(c => c.setAttribute('aria-pressed', 'false'));
-  showStep('register');
-};
+// Remove everything about the previous customer from this phone and start again with the plain manifest.
+function clearAll() {
+  ['fidara_reg', 'fidara_token', 'fidara_done', 'fidara_review_used', 'fidara_intro_seen', 'fidara_install_done'].forEach((k) => store.del(k));
+  try { document.cookie = 'fidara_token=; path=/; max-age=0'; } catch (e) {}
+  location.replace('/install');
+}
+$('bStartOver').onclick = clearAll;
 
 // Register Service Worker
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-// Initial state check: ALWAYS default to Step 1 (Registration) on load
-showStep('register');
-
+// Opened "/install?s=2#/back/<token>" in a browser that does not know this customer yet
+// (the "Copy my Fidara link" button, or another browser): fetch the account, then show Step 2.
+const hashToken = (location.hash.match(/^#\/back\/([\w-]+\.[a-f0-9]{32})$/) || [])[1];
+if (hashToken && !store.get('fidara_reg', null)) {
+  postJSON('/api/restore', { token: hashToken }).then(async (r) => {
+    if (!r.ok) throw new Error();
+    saveAccount(Object.assign(await r.json(), { token: hashToken }));
+    location.reload();
+  }).catch(() => toast('Could not open your account here. Register or use “Open your account with an email code”.', 6000));
+}
+// Start on Step 1, unless we just registered (or signed in) and reloaded as Step 2.
 const existingReg = store.get('fidara_reg', null);
-if (existingReg && existingReg.name && existingReg.email) {
+if (/[?&]s=2\b/.test(location.search) && existingReg && existingReg.name) showStep('install');
+else showStep('register');
+
+if (existingReg && existingReg.name && existingReg.email && $('stepInstall').hidden) {
   const eb = $('existingBanner');
   if (eb) {
     eb.hidden = false;
     $('existingDesc').textContent = (existingReg.dog || 'Puppy') + ' registered under ' + existingReg.email;
-    $('bUseExisting').onclick = () => showStep('install');
-    $('bClearExisting').onclick = () => {
-      store.del('fidara_reg');
-      store.del('fidara_token');
-      store.del('fidara_install_done');
-      try { document.cookie = 'fidara_token=; path=/; max-age=0'; } catch (e) {}
-      $('regForm').reset();
-      selectedAge = '';
-      [...$('ages').children].forEach(c => c.setAttribute('aria-pressed', 'false'));
-      eb.hidden = true;
-      toast('Previous data cleared. You can now register with new details.');
-    };
+    $('bUseExisting').onclick = () => { const t = store.get('fidara_token', ''); if (t) goToStep2(t); else showStep('install'); };
+    $('bClearExisting').onclick = clearAll;
   }
 }
 </script>

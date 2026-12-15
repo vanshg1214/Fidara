@@ -9,7 +9,7 @@ Customers scan the QR code in the Fidara box, register once, work through 10 pup
 
 ## 2. Built and tested
 
-Server tests: `cd server && npm test` (12 tests). Full browser flow was also driven in headless Chrome with a fake camera.
+Server tests: `cd server && npm test` (15 tests). Full browser flow was also driven in headless Chrome with a fake camera.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -85,3 +85,21 @@ Server tests: `cd server && npm test` (12 tests). Full browser flow was also dri
 ## QR landing form (/join)
 - Built and tested: form (name, email, optional WhatsApp, optional puppy), per-channel contact permission (email / WhatsApp / social, optional), required privacy-notice checkbox, install button (Android/desktop prompt, iPhone steps), installed app opens the main site, leads saved to leads.jsonl, Google Sheet tab "QR sign-ups", /admin/leads.csv, team email.
 - To do: Google Sheet must be set up and the Apps Script redeployed (new tab); confirm the /join consent wording; print QR from /qr.html (main code now = /join).
+
+## App flow: QR → register → icon → intro → courses (2026-12-14)
+Built and tested in headless Chrome with separate storage per "phone" (30 checks: registration, personal icon address, intro, Course 1, check-off opens the next course, locked courses, iPhone fallback with email code, Android, offline sign-up, no JS errors).
+- [x] Register on `/install`, then Step 2 uses a personal manifest so the icon opens the customer's own account.
+- [x] First open of the app: Charlotte's welcome (tap to play), then Course 1 opens. Shown once.
+- [x] Ticking a course off opens the next course after a moment. Later courses stay locked until the one before is ticked; a course cannot be un-ticked once a later one is done.
+- [x] Installed app with no account (iPhone if the personal address is not kept): registration and "open your account with an email code" happen inside the app.
+- [x] Same email registered again (in the browser or the app): a 6-digit code is emailed instead of a silent half-registration.
+- [x] Offline at sign-up: saved on the phone, sent when back online. Server lost the account: the app registers it again by itself.
+- [~] Check on a real iPhone (Safari → Add to Home Screen → open icon) and a real Android phone. The email code needs real SMTP.
+- [ ] Replace the placeholder `public/media/charlotte-intro.mp4` (same name, 9:16) and copy it to `server/public/media/`.
+
+## Install guide and testing (2026-12-14)
+- [x] Interactive iPhone guide on Step 2: drawn phone for each step, pulsing target, arrow at the real Safari button, auto-detects iOS 26 / iOS 18 / iPad / Chrome, "my screen looks different" switch, Instagram/Gmail in-app browsers told to open Safari (copied link brings the account).
+- [x] Chrome confirms the app is installable before and after registering (checked in `npm run e2e`).
+- [x] Phone check page (`/check.html`, 5 taps on the logo) for testing on real phones.
+- [x] `TESTING.md`: automatic tests + real-phone test plan (HTTPS tunnel for local testing).
+- [ ] Run TESTING.md section 3 on a real iPhone (iOS 26 and older) and Android, and confirm the guide's drawings match Safari.

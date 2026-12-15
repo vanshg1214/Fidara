@@ -14,7 +14,8 @@ All commands run from `server/`:
 npm install
 cp .env.example .env     # LINK_SECRET (not a "change-me" value) and REVIEW_TO are required or the server exits
 npm run dev              # node --watch server.js on http://localhost:3000  (npm start = no auto-restart)
-npm test                 # 12 end-to-end tests; starts its own server on a spare port with temp folders
+npm test                 # 16 server tests; starts its own server on a spare port with temp folders
+npm run e2e              # 50 browser checks of the whole customer flow in headless Chrome (needs Chrome); screenshots in server/e2e-shots/
 npm run icons            # regenerates public/icons/*.png (paw on green); replace the PNGs to use a real logo
 ```
 
@@ -30,6 +31,9 @@ Two parts, no build tooling:
 - **`server/server.js`**: single-file Express server serving `public/` and the API:
   - `POST /api/register`: validates, stores in `customers.json` (keyed by `emailKey`: case and +tag ignored), appends `registrations.jsonl`, mirrors to the sheet, emails the personal link, optionally notifies `SIGNUP_NOTIFY_TO` / `ESTOY_AQUI_TO`. Requires `consent: true` (stores `consentAt` + `termsVersion`; wording lives in `public/terms.html` (Privacy Notice, EN + ES), version in `TERMS_VERSION` in `index.html`; optional `marketing` flag stored as `marketingOptIn`). Known email: returns `existing:true` and no token.
   - `POST /api/join` + `GET /join`: the QR landing form (public/join.html). Saves a lead (name, email, optional WhatsApp, optional puppy, contact channels, consent) to `leads.jsonl` + the sheet tab "QR sign-ups"; `/admin/leads.csv`. The box QR points here; after joining, the page offers the PWA install and opening the installed app (standalone) redirects to `/`. Prefills the main register form via `fidara_join`.
+  - `POST /api/login/start` + `POST /api/login/verify`: sign in with a 6-digit emailed code (stateless: the challenge is `expiry.HMAC(email, code, expiry)`, 15 min). Used when the installed app opens without the account, or when someone registers again with a known email.
+  - `GET /m/<token>/manifest.webmanifest`: per-customer manifest whose `start_url` is `/?source=pwa#/back/<token>`, so the home-screen icon opens that account (iPhone keeps the installed app's storage separate from Safari). Only the token signature is checked.
+  - `POST /api/app-opened`: the installed app (standalone) reports each launch with its token; stored as `customers[key].app` (first/last opened, platforms from the user agent). `/api/restore` returns it as `app`, so Step 2 of `/install` polls it and turns to "Fidara is installed" by itself (the only install detection that works on iPhone); the admin dashboard shows an App column and filter, and the registrations CSV has it. It proves the icon was opened at least once; removing the icon cannot be detected.
   - `POST /api/restore` / `POST /api/progress`: token = `base64url(emailKey).HMAC`; restore returns details, ticked courses, review status.
   - `POST /api/review`: multer upload (300 MB), rate limit counted on success only, one review per box checked by typed email and by account (`X-Fidara-Token` header), permanent counter in `customers.json`. Mail failures are logged, not shown to the customer.
   - `GET /v/:id/:sig`: private signed video page.
@@ -41,8 +45,14 @@ Two parts, no build tooling:
 - Course copy lives in `public/lessons.js` (`FIDARA_LESSONS`, `FIDARA_CHAPTERS`), shared by `index.html` and `studio.html`. Keep its order in step with `LESSONS` in `server.js`.
 - Lesson videos: set `V[n]` at the top of the script in `index.html`. Empty shows a "Video lesson coming soon" placeholder with the audio player underneath.
 - Customer state is in `localStorage`: `fidara_reg`, `fidara_done`, `fidara_review_used`, `fidara_token` (+ install-bar flags). The sign-up is posted once (`syncReg`, retried until the server answers < 500 and not 429); the server's token then syncs progress (`pushProgress`) and is sent on review uploads.
+- Customer flow (keep it in this order): box QR → `/install` (Step 1 register) → reloads as `/install?s=2#/back/<token>` with the personal manifest (Step 2 add the icon) → icon opens `/?source=pwa#/back/<token>` → Charlotte's welcome page (`#vIntro`) → Course 1 → "Mark complete" unlocks and opens the next course. The welcome page opens on every app launch that lands on the start page (`launchWelcome`; a direct `#/lesson/N` link still opens that course). It greets the owner by first name (`reg.name`), never the puppy, since the owner watches and teaches; returning owners see "Welcome back" + "Continue Course N". Courses are locked in order (`isUnlocked`). In the installed app (`isStandalone()`), registration and code sign-in happen inside the app, never via `/install` (which redirects back into the app when opened standalone).
+- `public/signin.js` (`FidaraSignin.mount`) is the shared email-code UI for `index.html` and `install.html`.
+- `public/ios-guide.js` (`FidaraIosGuide.mount`) is the interactive iPhone/iPad Add to Home Screen guide on Step 2 of `/install`: detects Safari iOS 26 (•••), iOS 18 (Share at bottom), iPad/Chrome (Share at top) and in-app browsers (tells them to open Safari, copy link carries the token).
+- `public/check.html`: phone check page for real-device testing (5 taps on the logo in the app). `TESTING.md` is the real-phone test plan.
+- `public/` is duplicated in `server/public/` (Vercel serves the latter) and `app.html` is a copy of `install.html`: copy changes to all of them.
 - Routing is hash-based (`#/lesson/N`; other hashes like `#courses` are in-page anchors handled in `route()`). An unregistered visitor opening a lesson link is held on the registration form, then forwarded (`wantLesson`).
 - `studio.html` is fully local (IndexedDB, never uploaded), a separate tool for Charlotte.
+- Style: no emoji anywhere in the customer UI, emails or admin. Use the inline SVG line icons (`ICON.check`, `ICON.lock` in `index.html`; same paths elsewhere) or plain text.
 - Fonts are self-hosted in `public/fonts/` (Latin subset of Poppins, Nunito Sans, Fraunces).
 
 ## Data storage

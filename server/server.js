@@ -214,7 +214,7 @@ app.get('/join', (req, res) => {
 app.post('/api/restore', badToken.check, express.json({ limit: '4kb' }), (req, res) => {
   const key = readToken(req.body && req.body.token), c = key && customers[key];
   if (!c || !c.reg) { badToken.hit(req); return res.status(404).json({ error: 'Link not recognised.' }); }
-  res.json({ ok: true, reg: publicReg(c.reg), done: c.done || [], reviewUsed: c.reviewUsed || 0 });
+  res.json({ ok: true, reg: publicReg(c.reg), done: c.done || [], reviewUsed: c.reviewUsed || 0, app: appInfo(c) });
 });
 
 // Progress (which courses are ticked) so another phone can pick it up.
@@ -223,6 +223,66 @@ app.post('/api/progress', badToken.check, express.json({ limit: '4kb' }), (req, 
   if (!c || !c.reg) { badToken.hit(req); return res.status(404).json({ error: 'Link not recognised.' }); }
   c.done = [...new Set((Array.isArray(b.done) ? b.done : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 10))].sort((x, y) => x - y);
   saveCustomers(); res.json({ ok: true });
+});
+
+/* ---------- installed-app signal ----------
+   Browsers cannot reliably tell a web page whether its app is on the home screen (iPhone has no API at all).
+   So the installed app reports itself: every launch in standalone mode posts here, and the browser page (Step 2 of
+   /install) and the admin dashboard read it back. It proves the app was opened from the home screen at least once;
+   removing the icon later cannot be detected. */
+const appPlatform = (ua) => /iPad|Macintosh.*Mobile/.test(ua) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows|Macintosh|Linux|CrOS/.test(ua) ? 'Computer' : 'Other';
+const appInfo = (c) => c.app ? { installed: true, firstOpenedAt: c.app.firstOpenedAt, lastOpenedAt: c.app.lastOpenedAt, platforms: c.app.platforms || [] } : { installed: false };
+app.post('/api/app-opened', badToken.check, express.json({ limit: '2kb' }), (req, res) => {
+  const key = readToken(req.body && req.body.token), c = key && customers[key];
+  if (!c || !c.reg) { badToken.hit(req); return res.status(404).json({ error: 'Link not recognised.' }); }
+  const now = new Date().toISOString(), p = appPlatform(String(req.headers['user-agent'] || ''));
+  const a = c.app || (c.app = { firstOpenedAt: now, platforms: [] });
+  a.lastOpenedAt = now; a.opens = (a.opens || 0) + 1; if (!a.platforms.includes(p)) a.platforms.push(p);
+  saveCustomers(); res.json({ ok: true, app: appInfo(c) });
+});
+
+/* ---------- sign in with a 6-digit code sent by email ----------
+   Used when the installed app opens without the account (iPhone keeps home-screen apps separate from Safari),
+   or when someone registers again with an email we already know. Stateless: the challenge is a signature over
+   email + code + expiry, so it survives restarts and works across server instances. */
+const CODE_MINUTES = 15;
+const codeSig = (key, code, exp) => sign('c:' + key + ':' + code + ':' + exp);
+const codeSend = makeLimit(10, 'Too many codes requested. Try again in an hour.');
+const codeTry = makeLimit(20, 'Too many attempts. Try again in an hour.');
+app.post('/api/login/start', codeSend.check, express.json({ limit: '2kb' }), (req, res) => {
+  const email = clean(req.body && req.body.email, 200);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  const key = emailKey(email), c = customers[key];
+  codeSend.hit(req);
+  if (!c || !c.reg) return res.status(404).json({ error: 'We could not find a registration with that email. Check the spelling, or register as a new customer.' });
+  const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0'), exp = Date.now() + CODE_MINUTES * 60e3;
+  mailSafe({
+    to: c.reg.email, subject: 'Your Fidara sign-in code: ' + code,
+    html: emailShell('<h2 style="margin:0 0 8px">Your sign-in code</h2><p>Type this code in the Fidara app to open ' + esc(c.reg.dog) + '’s courses on this phone:</p>' +
+      '<p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:18px 0">' + code + '</p><p style="color:#55705F;font-size:14px">It works for ' + CODE_MINUTES + ' minutes. If you did not ask for it, you can ignore this email.</p>')
+  });
+  res.json({ ok: true, challenge: exp + '.' + codeSig(key, code, exp), minutes: CODE_MINUTES });
+});
+app.post('/api/login/verify', codeTry.check, express.json({ limit: '2kb' }), (req, res) => {
+  const b = req.body || {}, key = emailKey(clean(b.email, 200)), code = String(b.code || '').replace(/\D/g, '');
+  const m = String(b.challenge || '').match(/^(\d{10,16})\.([a-f0-9]{32})$/), c = customers[key];
+  if (!m || +m[1] < Date.now()) return res.status(400).json({ error: 'That code has expired. Ask for a new one.', expired: true });
+  if (code.length !== 6 || !safeEq(m[2], codeSig(key, code, m[1])) || !c || !c.reg) { codeTry.hit(req); return res.status(400).json({ error: 'That code is not right. Check the latest email from Fidara and try again.' }); }
+  res.json({ ok: true, token: makeToken(key), reg: publicReg(c.reg), done: c.done || [], reviewUsed: c.reviewUsed || 0 });
+});
+
+// Personal app manifest: the home-screen icon opens straight into this customer's account.
+// Needed on iPhone, where the installed app cannot see what was saved in Safari. Only the signature is
+// checked (no lookup), so it also answers when the server has restarted; a bad token gets the plain manifest.
+app.get('/m/:token/manifest.webmanifest', (req, res) => {
+  const t = req.params.token, ok = !!readToken(t);
+  let m = {};
+  try { m = JSON.parse(fs.readFileSync(path.join(resolvedPublicDir, 'manifest.webmanifest'), 'utf8')); } catch (e) { m = { name: 'Fidara Puppy Training', short_name: 'Fidara', display: 'standalone', icons: [] }; }
+  m.id = '/?source=pwa'; m.scope = '/';
+  m.start_url = '/?source=pwa' + (ok ? '#/back/' + t : '');
+  m.icons = (m.icons || []).map((i) => Object.assign({}, i, { src: '/' + String(i.src).replace(/^\//, '') }));
+  m.related_applications = [{ platform: 'webapp', url: req.protocol + '://' + req.get('host') + req.path }]; // lets the install page see the icon is installed
+  res.set('Cache-Control', 'no-store').type('application/manifest+json').send(JSON.stringify(m));
 });
 
 const upload = multer({
@@ -342,7 +402,7 @@ function readReviews() {
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 app.get('/admin/api/data', adminApi, (req, res) => {
-  const list = Object.entries(customers).filter(([, c]) => c.reg).map(([key, c]) => Object.assign({ key }, publicReg(c.reg), { done: c.done || [], reviewUsed: c.reviewUsed || 0 }));
+  const list = Object.entries(customers).filter(([, c]) => c.reg).map(([key, c]) => Object.assign({ key }, publicReg(c.reg), { done: c.done || [], reviewUsed: c.reviewUsed || 0, app: appInfo(c) }));
   res.json({ now: new Date().toISOString(), customers: list, reviews: readReviews(),
     system: { publicUrl: BASE_URL, email: !!SMTP_HOST, reviewTo: REVIEW_TO, sheet: !!SHEETS_WEBHOOK_URL, estoyAquiEmail: !!ESTOY_AQUI_TO, retentionDays: +RETENTION_DAYS || 90, reviewsPerBox: MAX_REVIEWS } });
 });
@@ -360,8 +420,8 @@ const toCsv = (head, rows) => '﻿' + [head].concat(rows).map((r) => r.map(cell)
 function sendCsv(res, name, head, rows) { res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + name + '"' }); res.send(toCsv(head, rows)); }
 app.get('/admin/registrations.csv', admin, (req, res) => {
   const rows = Object.values(customers).filter((c) => c.reg).sort((a, b) => a.reg.at.localeCompare(b.reg.at))
-    .map((c) => [c.reg.at, c.reg.name, c.reg.email, c.reg.dog, c.reg.age, c.reg.receipt, c.reg.zip, c.reg.estoyAqui ? 'yes' : 'no', c.reg.consentAt || '', c.reg.termsVersion || '', c.reg.marketingOptIn ? 'yes' : 'no', (c.done || []).length, c.reviewUsed || '']);
-  sendCsv(res, 'fidara-registrations.csv', ['Registered at', 'Name', 'Email', 'Puppy', 'Puppy age', 'Receipt number', 'ZIP', 'Estoy Aqui opt-in', 'Agreed to terms at', 'Terms version', 'Offers and news opt-in', 'Courses done', 'Review sent for course'], rows);
+    .map((c) => [c.reg.at, c.reg.name, c.reg.email, c.reg.dog, c.reg.age, c.reg.receipt, c.reg.zip, c.reg.estoyAqui ? 'yes' : 'no', c.reg.consentAt || '', c.reg.termsVersion || '', c.reg.marketingOptIn ? 'yes' : 'no', (c.done || []).length, c.reviewUsed || '', c.app ? c.app.firstOpenedAt : '', c.app ? (c.app.platforms || []).join(' ') : '']);
+  sendCsv(res, 'fidara-registrations.csv', ['Registered at', 'Name', 'Email', 'Puppy', 'Puppy age', 'Receipt number', 'ZIP', 'Estoy Aqui opt-in', 'Agreed to terms at', 'Terms version', 'Offers and news opt-in', 'Courses done', 'Review sent for course', 'App first opened at', 'App platforms'], rows);
 });
 app.get('/admin/leads.csv', admin, (req, res) => sendCsv(res, 'fidara-leads.csv', LEAD_HEAD, readLeads().map(leadRow)));
 app.get('/admin/reviews.csv', admin, (req, res) => {

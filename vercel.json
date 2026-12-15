@@ -11,6 +11,7 @@
     { "source": "/admin", "destination": "/api/index.js" },
     { "source": "/admin/(.*)", "destination": "/api/index.js" },
     { "source": "/v/(.*)", "destination": "/api/index.js" },
+    { "source": "/m/(.*)", "destination": "/api/index.js" },
     { "source": "/health", "destination": "/api/index.js" }
   ]
 }

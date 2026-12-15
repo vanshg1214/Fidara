@@ -53,6 +53,45 @@ test('progress: saved on the server and restored on another phone', async () => 
   assert.deepEqual((await (await post('/api/restore', { token })).json()).done, [1, 2, 3]);
   assert.equal((await post('/api/progress', { token: 'bad', done: [1] })).status, 404);
 });
+test('email code: unknown email refused; wrong, expired and tampered codes refused; right code opens the account', async () => {
+  assert.equal((await post('/api/login/start', { email: 'nobody@x.com' })).status, 404);
+  assert.equal((await post('/api/login/start', { email: 'nope' })).status, 400);
+  const before = out.length;
+  const s = await (await post('/api/login/start', { email: 'MARIA+box@x.com' })).json();
+  assert.ok(s.challenge);
+  await wait(200);
+  const code = (out.slice(before).match(/sign-in code: (\d{6})/) || [])[1];
+  assert.ok(code, 'code email printed');
+  const wrong = code === '000000' ? '111111' : '000000';
+  assert.equal((await post('/api/login/verify', { email: 'maria@x.com', code: wrong, challenge: s.challenge })).status, 400);
+  assert.equal((await post('/api/login/verify', { email: 'other@x.com', code, challenge: s.challenge })).status, 400, 'code is tied to the email');
+  const [exp, sig] = s.challenge.split('.');
+  assert.equal((await post('/api/login/verify', { email: 'maria@x.com', code, challenge: (Date.now() - 1000) + '.' + sig })).status, 400, 'expired');
+  assert.equal((await post('/api/login/verify', { email: 'maria@x.com', code, challenge: (+exp + 1) + '.' + sig })).status, 400, 'tampered expiry');
+  const r = await post('/api/login/verify', { email: 'maria@x.com', code, challenge: s.challenge }), j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.token, token); assert.equal(j.reg.name, 'Maria'); assert.ok(Array.isArray(j.done));
+});
+test('personal manifest: icon opens the account; bad tokens get the plain app', async () => {
+  const r = await fetch(BASE + '/m/' + token + '/manifest.webmanifest');
+  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /manifest\+json/); assert.equal(r.headers.get('cache-control'), 'no-store');
+  const m = await r.json();
+  assert.equal(m.start_url, '/?source=pwa#/back/' + token); assert.equal(m.scope, '/'); assert.equal(m.display, 'standalone');
+  assert.ok(m.icons.length >= 3 && m.icons.every((i) => i.src.startsWith('/icons/')));
+  const bad = await (await fetch(BASE + '/m/' + token.slice(0, -1) + 'x/manifest.webmanifest')).json();
+  assert.equal(bad.start_url, '/?source=pwa');
+  for (const p of ['/signin.js', '/install', '/install.html']) assert.equal((await fetch(BASE + p)).status, 200, p);
+});
+test('installed-app signal: the app reports itself, restore and CSV show it', async () => {
+  const before = await (await post('/api/restore', { token })).json();
+  assert.equal(before.app.installed, false);
+  assert.equal((await post('/api/app-opened', { token: token.slice(0, -1) + 'x' })).status, 404);
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+  const r = await post('/api/app-opened', { token }, { 'User-Agent': iphone });
+  assert.equal(r.status, 200);
+  await post('/api/app-opened', { token }, { 'User-Agent': iphone });
+  const after = await (await post('/api/restore', { token })).json();
+  assert.equal(after.app.installed, true); assert.deepEqual(after.app.platforms, ['iPhone']); assert.ok(after.app.firstOpenedAt);
+});
 test('review: invalid attempts do not use up the hourly quota', async () => {
   for (let i = 0; i < 7; i++) assert.equal((await review({ email: 'bad' })).status, 400);
 });

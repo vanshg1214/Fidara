@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test.js",
-    "icons": "node make-icons.js"
+    "icons": "node make-icons.js",
+    "e2e": "node e2e-browser.js"
   },
   "dependencies": {
     "express": "^4.19.2",

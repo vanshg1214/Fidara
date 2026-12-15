@@ -238,7 +238,7 @@ h3.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--
         <select class="in" id="csort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A to Z</option><option value="progress">Most progress</option></select>
       </div>
       <div class="chips" id="cchips" style="margin-bottom:14px"></div>
-      <div class="tw"><table><thead><tr><th>Customer</th><th>Puppy</th><th>Progress</th><th>Video review</th><th>Estoy Aquí</th><th>Registered</th></tr></thead><tbody id="ctb"></tbody></table><div class="empty" id="cEmpty" hidden></div></div>
+      <div class="tw"><table><thead><tr><th>Customer</th><th>Puppy</th><th>Progress</th><th>App</th><th>Video review</th><th>Estoy Aquí</th><th>Registered</th></tr></thead><tbody id="ctb"></tbody></table><div class="empty" id="cEmpty" hidden></div></div>
     </section>
 
     <!-- reviews -->
@@ -358,8 +358,8 @@ $('main').addEventListener('click', (e) => {
 });
 
 /* ---------- customers ---------- */
-const CF = [['all', 'All'], ['active', 'Learning'], ['notstarted', 'Not started'], ['finished', 'Finished all 10'], ['reviewed', 'Sent a review'], ['optin', 'Estoy Aquí opt-in'], ['marketing', 'Offers & news opt-in']];
-const cMatch = { all: () => true, active: (c) => c.done.length > 0 && c.done.length < 10, notstarted: (c) => !c.done.length, finished: (c) => c.done.length >= 10, reviewed: (c) => c.reviewUsed > 0, optin: (c) => c.estoyAqui, marketing: (c) => c.marketingOptIn };
+const CF = [['all', 'All'], ['active', 'Learning'], ['notstarted', 'Not started'], ['finished', 'Finished all 10'], ['reviewed', 'Sent a review'], ['app', 'App installed'], ['noapp', 'App not installed'], ['optin', 'Estoy Aquí opt-in'], ['marketing', 'Offers & news opt-in']];
+const cMatch = { all: () => true, active: (c) => c.done.length > 0 && c.done.length < 10, notstarted: (c) => !c.done.length, finished: (c) => c.done.length >= 10, reviewed: (c) => c.reviewUsed > 0, app: (c) => !!(c.app && c.app.installed), noapp: (c) => !(c.app && c.app.installed), optin: (c) => c.estoyAqui, marketing: (c) => c.marketingOptIn };
 function renderCustomers() {
   const q = $('cq').value.trim().toLowerCase(), srt = $('csort').value;
   $('cchips').innerHTML = CF.map(([k, l]) => '<button class="chip" data-f="' + k + '" aria-pressed="' + (cf === k) + '">' + l + '<small>' + D.customers.filter(cMatch[k]).length + '</small></button>').join('');
@@ -369,6 +369,7 @@ function renderCustomers() {
   $('ctb').innerHTML = a.map((c) => '<tr class="click" tabindex="0" data-c="' + esc(c.key) + '"><td class="first"><span class="nm">' + esc(c.name) + '</span><span class="em">' + esc(c.email) + '</span></td>' +
     '<td data-l="Puppy"><div><span class="nm">' + esc(c.dog) + '</span><span class="em">' + esc(c.age) + '</span></div></td>' +
     '<td data-l="Progress"><span class="pg' + (c.done.length >= 10 ? ' full' : '') + '"><span class="t"><i style="width:' + c.done.length * 10 + '%"></i></span>' + c.done.length + '/10</span></td>' +
+    '<td data-l="App">' + (c.app && c.app.installed ? '<span class="b" title="First opened ' + esc(fmtDT(c.app.firstOpenedAt)) + '">Installed</span>' : '<span class="b gray">Not yet</span>') + '</td>' +
     '<td data-l="Video review">' + (c.reviewUsed ? '<span class="b sun">Course ' + c.reviewUsed + '</span>' : '<span class="muted">Not used</span>') + '</td>' +
     '<td data-l="Estoy Aquí">' + (c.estoyAqui ? '<span class="b">Yes</span>' : '<span class="b gray">No</span>') + '</td>' +
     '<td data-l="Registered" title="' + esc(fmtDT(c.at)) + '">' + esc(ago(c.at)) + '</td></tr>').join('');
@@ -413,8 +414,8 @@ function drawCustomer(key, keepFocus) {
     '<div class="eyebrow">Customer</div><h2>' + esc(c.name) + '</h2><div class="muted">' + esc(c.email) + '</div>' +
     '<div class="acts" style="margin-top:12px"><a class="btn green small" href="mailto:' + esc(c.email) + '">Email</a><button class="btn small" id="dcopy">Copy email</button></div>' +
     '<dl class="dl"><dt>Puppy</dt><dd>' + esc(c.dog) + '</dd><dt>Puppy age</dt><dd>' + esc(c.age) + '</dd><dt>Receipt number</dt><dd>' + esc(c.receipt) + '</dd><dt>ZIP</dt><dd>' + esc(c.zip) + '</dd>' +
-    '<dt>Estoy Aquí</dt><dd>' + (c.estoyAqui ? 'Opted in' : 'No') + '</dd><dt>Agreed to terms</dt><dd>' + (c.consentAt ? esc(fmtDT(c.consentAt)) + (c.termsVersion ? ' · version ' + esc(c.termsVersion) : '') : '<span class="muted">Not recorded</span>') + '</dd><dt>Offers and news</dt><dd>' + (c.marketingOptIn ? 'Opted in to email' : 'No') + '</dd><dt>Registered</dt><dd>' + esc(fmtDT(c.at)) + '</dd></dl>' +
-    '<h3 class="sec">Progress · ' + c.done.length + ' of 10 courses</h3><ul class="steps">' + LN.map((n, i) => '<li class="' + (c.done.includes(i + 1) ? 'd' : '') + '"><i>' + (c.done.includes(i + 1) ? '✓' : i + 1) + '</i>' + esc(n) + '</li>').join('') + '</ul>' +
+    '<dt>Estoy Aquí</dt><dd>' + (c.estoyAqui ? 'Opted in' : 'No') + '</dd><dt>Agreed to terms</dt><dd>' + (c.consentAt ? esc(fmtDT(c.consentAt)) + (c.termsVersion ? ' · version ' + esc(c.termsVersion) : '') : '<span class="muted">Not recorded</span>') + '</dd><dt>Offers and news</dt><dd>' + (c.marketingOptIn ? 'Opted in to email' : 'No') + '</dd><dt>Registered</dt><dd>' + esc(fmtDT(c.at)) + '</dd><dt>App</dt><dd>' + (c.app && c.app.installed ? 'Installed · ' + esc((c.app.platforms || []).join(', ')) + '<br><span class="muted">First opened ' + esc(fmtDT(c.app.firstOpenedAt)) + ' · last ' + esc(ago(c.app.lastOpenedAt)) + '</span>' : '<span class="muted">Not opened from the home screen yet</span>') + '</dd></dl>' +
+    '<h3 class="sec">Progress · ' + c.done.length + ' of 10 courses</h3><ul class="steps">' + LN.map((n, i) => '<li class="' + (c.done.includes(i + 1) ? 'd' : '') + '"><i>' + (c.done.includes(i + 1) ? '<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : i + 1) + '</i>' + esc(n) + '</li>').join('') + '</ul>' +
     '<h3 class="sec">Video review</h3>' + (rv.length ? rv.map((r) => '<div class="rv"><b class="pop" style="font-family:Poppins">Course ' + r.lesson + ': ' + esc(r.lessonName) + '</b> <span class="b ' + (r.status === 'replied' ? '' : 'sun') + '">' + (r.status === 'replied' ? 'Replied' : 'Waiting') + '</span>' +
       '<div class="muted" style="font-size:14px">' + esc(fmtDT(r.at)) + '</div><div style="margin:6px 0">' + (r.note ? esc(r.note) : '<span class="muted">(no note)</span>') + '</div>' +
       '<div class="acts">' + (r.available ? '<a class="btn green small" href="' + esc(r.link) + '" target="_blank" rel="noopener">Watch</a>' : '<span class="b gray">Video deleted</span>') + '<button class="btn small" data-st="' + esc(r.id) + '" data-to="' + (r.status === 'replied' ? 'new' : 'replied') + '">' + (r.status === 'replied' ? 'Reopen' : 'Mark replied') + '</button></div></div>').join('') : '<div class="muted">No video sent yet.</div>') +

@@ -7,7 +7,16 @@
 <meta name="description" content="Fidara puppy training: ten short courses with trainer Charlotte, plus a personal video review.">
 <title>Fidara Puppy Training</title>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Home-screen manifest. Once this phone knows the customer's token, the icon opens straight into their account
+   (/m/<token>/manifest.webmanifest). Needed on iPhone, where the installed app cannot see what Safari saved. */
+(function () {
+  var t = ''; try { t = JSON.parse(localStorage.getItem('fidara_token')) || ''; } catch (e) {}
+  var l = document.createElement('link'); l.rel = 'manifest';
+  l.href = /^[\w-]+\.[a-f0-9]{32}$/.test(t) ? '/m/' + t + '/manifest.webmanifest' : '/manifest.webmanifest';
+  document.head.appendChild(l);
+})();
+</script>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +90,18 @@ body[data-view=lesson] .nav{display:none}
 .stage-phone{position:relative;justify-self:center;width:min(280px,70vw);margin:0 auto}
 .phone{border:5px solid #fff;border-radius:34px;overflow:hidden;background:#000;aspect-ratio:9/16;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 10px rgba(255,255,255,.08);transform:rotate(2deg)}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
+/* first-open intro */
+#vIntro{background:var(--deep);color:#fff;min-height:calc(100vh - 60px);display:flex;align-items:flex-start;justify-content:center}
+.intro-wrap{width:100%;max-width:420px;padding:28px 20px calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.intro-wrap h1{font-size:clamp(28px,7vw,38px);line-height:1.1;margin:0;letter-spacing:-.02em}
+.intro-wrap .sub{color:#DCEBE2;margin:0}
+.intro-phone{position:relative;width:min(70vw,280px,calc(48vh * 9 / 16));transform:none;margin:6px 0}
+.intro-phone video{object-fit:contain}
+.intro-play{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;border:0;background:var(--sun);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
+.intro-wrap .pill.big{width:100%;flex:none}
+.intro-skip{color:var(--pale);font-size:15px}
+body[data-view=intro] .nav,body[data-view=intro] .who{display:none}
+.signin h3{margin:0 0 6px}
 .float{position:absolute;background:#fff;color:var(--deep);border-radius:16px;padding:10px 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;animation:bob 5s ease-in-out infinite;white-space:nowrap;z-index:3}
 .float i{width:28px;height:28px;border-radius:50%;background:var(--sun);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;flex-shrink:0}
 .float.a{right:calc(100% + 14px);left:auto;bottom:22%}
@@ -108,7 +129,8 @@ body[data-view=lesson] .nav{display:none}
 .sec.dark .lead{color:var(--pale)}
 .ruleband{background:var(--sun);color:var(--deep);overflow:hidden;border-block:2px solid var(--deep)}
 .ruleband .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;padding-block:14px;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px}
-.ruleband span::before{content:"✦";margin-right:10px;color:var(--forest)}
+svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
+.ruleband span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--forest);margin-right:10px;vertical-align:middle}
 
 /* dashboard */
 .dash{margin-top:-46px;position:relative;z-index:2}
@@ -273,7 +295,7 @@ textarea.in{min-height:84px;resize:vertical}
 
 .vid-done-card{background:linear-gradient(135deg,#1F5C45,#0F3325);color:#fff;border-radius:20px;padding:18px 22px;margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border:2px solid var(--sun);box-shadow:0 8px 24px rgba(15,51,37,.25);animation:fadeIn .3s ease-out}
 .vid-done-card .vdt{display:flex;gap:14px;align-items:center;flex:1 1 280px}
-.vid-done-card .vdt-icon{font-size:32px;flex:none}
+.vid-done-card .vdt-icon{flex:none;width:40px;height:40px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font-size:20px}
 .vid-done-card .vdt b{display:block;font-size:16px;font-family:'Poppins',sans-serif;color:var(--sun)}
 .vid-done-card .vdt p{margin:2px 0 0;font-size:14px;color:var(--pale);line-height:1.4}
 .next-unlocked-card{margin-top:14px;background:var(--sun);color:var(--deep);border-radius:20px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:'Poppins',sans-serif;font-weight:700}
@@ -302,7 +324,7 @@ textarea.in{min-height:84px;resize:vertical}
 .foot{background:var(--deep);color:var(--pale);font-size:14px}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;padding-block:30px 34px}
 .foot img{width:76px;height:auto}
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--deep);color:#fff;font-family:'Poppins',sans-serif;font-weight:600;border-radius:999px;padding:12px 22px;z-index:30;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--deep);color:#fff;font-family:'Poppins',sans-serif;font-weight:600;border-radius:18px;padding:12px 22px;z-index:30;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center;line-height:1.35;width:max-content;font-size:15px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
@@ -318,11 +340,11 @@ textarea.in{min-height:84px;resize:vertical}
 <div class="top-alert" id="pwaNotInstalledNotice" hidden>
   <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-block:10px">
     <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#fff">
-      <span style="font-size:18px">⚠️</span>
-      <span><b>App not installed:</b> You are viewing in a web browser. Add Fidara to your home screen for 1-tap puppy training.</span>
+      <span style="font-size:20px;display:flex"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v5"/><path d="M12 16.5h.01"/></svg></span>
+      <span><b>Get the Fidara app.</b> Add it to your home screen to open your courses in one tap.</span>
     </div>
     <div style="display:flex;gap:8px">
-      <a class="pill sun small" href="/install" style="font-size:13px;padding:6px 14px;min-height:36px">How to Install →</a>
+      <a class="pill sun small" href="/install" style="font-size:13px;padding:6px 14px;min-height:36px">Install the app</a>
     </div>
   </div>
 </div>
@@ -336,11 +358,11 @@ textarea.in{min-height:84px;resize:vertical}
       <h1>Raise a puppy who <em class="serif">listens.</em></h1>
       <p class="sub">Ten short courses, one skill each. Learn the timing, and your puppy learns exactly what you want. Stuck? Send Charlotte a video and she’ll tell you what to adjust.</p>
       <div class="row"><a class="pill sun big" style="flex:0 1 auto" id="heroCta" href="#register">Register to start</a><a class="pill line" href="#how">How it works</a></div>
-      <ul class="facts"><li><b>10</b>courses, one skill each</li><li><b>1</b>personal video review</li><li><b>0</b>locked, jump to any course</li></ul>
+      <ul class="facts"><li><b>10</b>courses, one skill each</li><li><b>1</b>personal video review</li><li><b>1</b>course at a time, each unlocks the next</li></ul>
     </div>
     <div class="stage-phone">
       <div class="phone"><video controls playsinline preload="metadata" poster="media/charlotte-poster.jpeg" src="media/charlotte-intro.mp4" aria-label="Charlotte welcomes you to Fidara"></video></div>
-      <div class="float a"><i>✓</i>Course 2 · Sit</div>
+      <div class="float a"><i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></i>Course 2 · Sit</div>
       <div class="float b"><i>▶</i>Video review inside</div>
     </div>
   </div></div>
@@ -355,6 +377,7 @@ textarea.in{min-height:84px;resize:vertical}
       </div>
       <div class="row"><a class="pill sun" id="dashCta" href="#/lesson/1"></a><button class="pill small" id="bReset" style="min-height:40px">Not you? Start over</button></div>
     </div>
+    <div class="msg ok" id="linkNotice" hidden style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Your progress is only on this phone. Open your account to keep it safe and use your video review.</span><button class="pill sun small" id="bLinkSignin" type="button">Open my account</button></div>
     <div class="install" id="installBar" hidden>
       <div><b>Add Fidara to your home screen</b><span id="installTxt"></span></div>
       <div class="row"><button class="pill sun small" id="installBtn">Add to home screen</button><button class="pill line small" id="installNo">Not now</button></div>
@@ -378,7 +401,7 @@ textarea.in{min-height:84px;resize:vertical}
   <section class="sec" id="courses" style="padding-top:0"><div class="wrap">
     <div class="eyebrow">The program</div>
     <h2>Your 10 courses</h2>
-    <p class="lead" id="coursesLead">Go in order: each course builds on the last. Nothing is locked, so you can jump to any course.</p>
+    <p class="lead" id="coursesLead">Go in order: each course builds on the last. Finish a course and tick it off to unlock the next one.</p>
     <div id="chapters"></div>
     <p style="margin:6px 0 0"><a class="pill small" href="media/fidara-ready-check-board.pdf" target="_blank" rel="noopener">Download the Ready Check Board (PDF)</a></p>
   </div></section>
@@ -408,10 +431,11 @@ textarea.in{min-height:84px;resize:vertical}
   <section class="sec" id="register" style="background:var(--mint)"><div class="wrap reg">
     <div>
       <div class="eyebrow">One-time sign-up</div>
-      <h2>Register and open all 10 courses</h2>
+      <h2>Register and start your courses</h2>
       <p class="lead" id="regLead">You found this code inside your Fidara box. Tell us about you and your puppy, and everything opens right away.</p>
-      <ul class="perks"><li><i>✓</i><span>All 10 courses open at the same time</span></li><li><i>✓</i><span>One personal video review from Charlotte</span></li><li><i>✓</i><span>A free Estoy Aquí neighborhood pet community membership</span></li></ul>
+      <ul class="perks"><li><i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></i><span>10 courses with Charlotte, one step at a time</span></li><li><i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></i><span>One personal video review from Charlotte</span></li><li><i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></i><span>A free Estoy Aquí neighborhood pet community membership</span></li></ul>
     </div>
+    <div>
     <form class="card" id="regForm" novalidate>
       <label class="f" for="rName">Your name</label><input class="in" id="rName" autocomplete="name">
       <label class="f" for="rEmail">Email</label><input class="in" id="rEmail" type="email" autocomplete="email" inputmode="email">
@@ -428,14 +452,17 @@ textarea.in{min-height:84px;resize:vertical}
       <div id="regErr" role="alert"></div>
       <button class="pill sun" style="width:100%;margin-top:14px;font-size:18px" type="submit">Register and open my courses</button>
       <p class="hint" style="text-align:center">We email you a personal link so you can come back on any phone.</p>
+      <p class="hint" style="text-align:center;margin-top:6px">Already registered? <a href="#" id="bSignin">Open your account with an email code</a></p>
     </form>
+    <div class="card signin" id="signinCard" hidden></div>
+    </div>
   </div></section>
 
   <section class="sec" id="faq"><div class="wrap">
     <div class="eyebrow">Questions</div>
     <h2>Good to know</h2>
     <div class="faq" style="margin-top:22px">
-      <details><summary>Do I have to go in order?</summary><p>We suggest it, because each course builds on the one before. But nothing is locked, so you can open any course at any time.</p></details>
+      <details><summary>Do I have to go in order?</summary><p>Yes. Each course builds on the one before, so the next course unlocks when you tick off the one you are on. Finished courses stay open, so you can go back and practice any time.</p></details>
       <details><summary>How does the video review work?</summary><p>Your box includes one video review from Charlotte. Record up to 5 minutes on any course page, add what is hard and press Send. She emails you what to adjust.</p></details>
       <details><summary>How do I get back in, or use another phone?</summary><p>When you register we email you a personal link. Open it on any phone and your courses and progress come back. You can also add Fidara to your home screen so it opens like an app. Keep the link private, since anyone who has it can open your courses.</p></details>
       <details><summary>Where is my progress saved?</summary><p>On your phone, and on our server once you have registered, so the personal link in your email can restore it on another phone.</p></details>
@@ -443,6 +470,22 @@ textarea.in{min-height:84px;resize:vertical}
       <details><summary>What is Estoy Aquí?</summary><p>Your box includes a free membership to the Estoy Aquí neighborhood pet community. Registering signs you up, and Estoy Aquí will email you to finish setting it up.</p></details>
     </div>
   </div></section>
+</section>
+
+<!-- ================= WELCOME (every time the app opens; Charlotte's intro) ================= -->
+<section id="vIntro" hidden>
+  <div class="intro-wrap">
+    <div class="eyebrow light">Welcome to Fidara</div>
+    <h1 id="introTitle">Meet Charlotte, your trainer</h1>
+    <p class="sub" id="introSub">Watch this short welcome first. Then Course 1 opens.</p>
+    <div class="phone intro-phone">
+      <video id="introVid" playsinline preload="metadata" poster="media/charlotte-poster.jpeg" src="media/charlotte-intro.mp4" aria-label="Charlotte welcomes you to Fidara"></video>
+      <button class="intro-play" id="introPlay" type="button" aria-label="Play Charlotte's welcome"><svg width="44" height="44" viewBox="0 0 24 24" fill="#0F3325" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="msg err" id="introErr" hidden>The welcome video could not play right now. You can start Course 1 and watch it later on the home page.</div>
+    <button class="pill sun big" id="introGo" type="button">Start Course 1 →</button>
+    <a href="#" class="intro-skip" id="introSkip">Skip the welcome</a>
+  </div>
 </section>
 
 <!-- ================= LESSON ================= -->
@@ -466,7 +509,7 @@ textarea.in{min-height:84px;resize:vertical}
         <div id="vidDoneCard" class="vid-done-card" hidden></div>
         <div class="lesson-guide" id="lessonGuide">
           <div class="guide-header">
-            <span class="guide-badge">🐾 Training Guide</span>
+            <span class="guide-badge">Training guide</span>
             <span class="guide-title">How to complete this course</span>
           </div>
           <div class="guide-steps">
@@ -563,6 +606,7 @@ textarea.in{min-height:84px;resize:vertical}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="lessons.js"></script>
+<script src="signin.js"></script>
 <script>
 /* ===================== SETTINGS =====================
    SEND_URL      where review videos are posted. '/api/review' works when this page is served
@@ -611,13 +655,36 @@ if (!token) {
     if (ck) { token = decodeURIComponent(ck[1]); store.set('fidara_token', token); }
   } catch (e) {}
 }
-if (token && !reg) {
-  restore(token);
+// Keep the token in localStorage and a long-lived cookie (the cookie helps Android, where the browser and the installed app share it).
+function saveToken(t) {
+  token = t || '';
+  if (token) store.set('fidara_token', token); else store.del('fidara_token');
+  try { document.cookie = 'fidara_token=' + (token ? encodeURIComponent(token) + '; max-age=315360000' : '; max-age=0') + '; path=/; SameSite=Lax'; } catch (e) {}
+  if (token) reportAppOpen();
+}
+// The installed app tells the server it was opened from the home screen (once per launch). Browsers cannot detect an
+// installed web app from a normal page, so /install and the admin dashboard read this signal back from the server.
+let appOpenSent = '';
+function reportAppOpen() {
+  try { if (!token || appOpenSent === token || !REGISTER_URL || !isStandalone()) return; } catch (e) { return; }
+  appOpenSent = token;
+  postJSON(REGISTER_URL.replace(/register$/, 'app-opened'), { token }, 10000).then(r => { if (!r.ok) appOpenSent = ''; }, () => { appOpenSent = ''; });
+}
+// POST JSON with a time limit, so a bad connection never leaves a button spinning forever.
+async function postJSON(url, body, ms) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const tm = ctl && setTimeout(() => ctl.abort(), ms || 15000);
+  try { return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal }); }
+  finally { if (tm) clearTimeout(tm); }
 }
 let wantLesson = 0; // lesson to open after registering
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0F3325" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, ms || 2600); }
+const ICON = {
+  check: '<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>',
+  lock: '<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
 const nextUpN = () => { for (let k = 1; k <= 10; k++) if (!done.includes(k)) return k; return 0; };
 const isUnlocked = n => {
   if (n <= 1) return true;
@@ -639,16 +706,19 @@ $('rZip').addEventListener('input', e => { e.target.value = e.target.value.repla
 const validEmail = s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 // Send the sign-up to the server once. Retries on a later visit if the phone was offline; a 4xx is final.
 async function syncReg() {
-  if (!reg || reg.synced || !REGISTER_URL) return;
+  if (!reg || reg.synced || !REGISTER_URL || syncReg.busy) return;
+  syncReg.busy = true;
   try {
-    const r = await fetch(REGISTER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reg) });
+    const r = await postJSON(REGISTER_URL, reg);
     if (r.status < 500 && r.status !== 429) { reg.synced = true; store.set('fidara_reg', reg); }
     if (r.ok) {
       const j = await r.json();
-      if (j.token) { token = j.token; store.set('fidara_token', token); pushProgress(); toast('We emailed you a personal link. Keep it to come back on any phone.', 5000); }
-      else if (j.existing) toast('You are already registered with that email. Open the personal link we emailed you to bring your progress to this phone.', 7000);
+      if (j.token) { saveToken(j.token); pushProgress(); toast('We emailed you a personal link. Keep it to come back on any phone.', 5000); }
+      else if (j.existing) toast('That email is already registered. Tap “Open my account” to bring your account to this phone.', 7000);
     }
   } catch (e) {}
+  syncReg.busy = false;
+  if (document.body.dataset.view === 'home') renderHome();
 }
 // Save ticked courses on the server so the personal link can restore them elsewhere.
 let pushT;
@@ -656,41 +726,79 @@ function pushProgress() {
   if (!token || !PROGRESS_URL) return;
   clearTimeout(pushT);
   pushT = setTimeout(() => { fetch(PROGRESS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, done }), keepalive: true })
-    .then(r => { if (r.status === 404) { token = ''; store.del('fidara_token'); } }).catch(() => {}); }, 600);
+    .then(r => { if (r.status === 404 && reg) { saveToken(''); reg.synced = false; store.set('fidara_reg', reg); syncReg(); } }).catch(() => {}); }, 600);
+  // 404: the server no longer knows this account (for example it lost its data). Register again from this phone; same email = same token.
 }
 // Opening the personal link from the email (#/back/<token>): bring back details and progress.
 async function restore(t) {
-  stopStream(); document.body.dataset.view = 'home'; $('vLesson').hidden = true; $('vHome').hidden = false; renderHome();
+  stopStream(); document.body.dataset.view = 'home'; $('vIntro').hidden = true; $('vLesson').hidden = true; $('vHome').hidden = false;
   toast('Opening your courses…', 8000);
+  let msg = '';
   try {
     if (!RESTORE_URL) throw new Error('off');
-    const r = await fetch(RESTORE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) });
+    const r = await postJSON(RESTORE_URL, { token: t });
     if (r.status === 404) throw new Error('bad');
     if (!r.ok) throw new Error('net');
     const j = await r.json();
-    reg = Object.assign(j.reg, { synced: true }); done = j.done || []; reviewUsed = j.reviewUsed || 0; token = t;
-    store.set('fidara_reg', reg); store.set('fidara_done', done); store.set('fidara_review_used', reviewUsed); store.set('fidara_token', token);
-    toast('Welcome back, ' + reg.name.split(' ')[0] + '! Your progress is restored.', 4000);
-  } catch (e) { toast(e.message === 'bad' ? 'That link did not work. You can register below.' : 'Could not reach Fidara. Check your connection and open the link again.', 6000); }
+    applyAccount(Object.assign(j, { token: t }), true);
+  } catch (e) {
+    if (e.message === 'bad') { if (token === t && !reg) saveToken(''); msg = reg ? '' : 'We could not find that account. Please register, or open your account with an email code.'; }
+    else { if (!reg) saveToken(t); msg = 'Could not reach Fidara. Check your connection; we will try again next time you open the app.'; } // keep the token so the next start retries
+  }
   history.replaceState(null, '', location.pathname + location.search + '#/'); route(); // also keeps the private token out of the address bar
+  if (msg) toast(msg, 6000);
 }
-$('regForm').addEventListener('submit', e => {
+// Put an account (from the personal link, or from an email code) on this phone. Courses ticked here before are kept.
+function applyAccount(j, quiet) {
+  const merged = [...new Set([...(Array.isArray(j.done) ? j.done : []), ...done])].filter(n => n >= 1 && n <= 10).sort((a, b) => a - b);
+  const hadMore = merged.length > (j.done || []).length;
+  reg = Object.assign({}, j.reg, { synced: true }); done = merged; reviewUsed = j.reviewUsed || reviewUsed || 0;
+  saveToken(j.token);
+  store.set('fidara_reg', reg); store.set('fidara_done', done); store.set('fidara_review_used', reviewUsed);
+  if (done.length) store.set('fidara_intro_seen', 1); // returning customer: no welcome video in the way
+  if (hadMore) pushProgress();
+  toast((done.length ? 'Welcome back, ' : 'Welcome, ') + String(reg.name || '').split(' ')[0] + '! ' + (done.length ? 'Your progress is restored.' : 'Your courses are ready.'), 4000);
+}
+function openSignin(email, autoSend) {
+  $('register').hidden = false; $('regForm').hidden = true;
+  const box = $('signinCard');
+  FidaraSignin.mount(box, {
+    email, autoSend,
+    onDone: j => { box.hidden = true; box.innerHTML = ''; $('regForm').hidden = false; applyAccount(j); location.hash = '#/'; route(); },
+    onCancel: () => { $('regForm').hidden = false; $('register').hidden = !!reg; }
+  });
+  setTimeout(() => box.scrollIntoView({ block: 'start' }), 60);
+}
+$('bSignin').onclick = e => { e.preventDefault(); openSignin($('rEmail').value.trim(), false); };
+$('bLinkSignin').onclick = () => openSignin((reg && reg.email) || '', !!(reg && reg.email));
+$('regForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const btn = $('regForm').querySelector('button[type=submit]'); if (btn.disabled) return;
   const f = { name: $('rName').value.trim(), email: $('rEmail').value.trim(), dog: $('rDog').value.trim(), receipt: $('rReceipt').value.trim(), zip: $('rZip').value.trim() };
   const err = !f.name ? 'Please enter your name.' : !validEmail(f.email) ? 'Please enter a valid email address.' : !f.dog ? 'Please enter your puppy’s name.'
     : !age ? 'Please choose your puppy’s age.' : f.receipt.length < 3 ? 'Please enter the receipt number from your purchase.' : !/^\d{5}$/.test(f.zip) ? 'Please enter your 5-digit ZIP code.' : !$('rConsent').checked ? 'Please tick the first box to authorize the use of your data. We cannot register you without it.' : '';
-  $('regErr').innerHTML = ''; if (err) { $('regErr').appendChild(el('div', 'msg err', err)); return; }
-  reg = Object.assign(f, { age, estoyAqui: true, consent: true, termsVersion: TERMS_VERSION, marketing: $('rMarketing').checked, at: new Date().toISOString() });
-  store.set('fidara_reg', reg); syncReg();
+  const showErr = m => { $('regErr').innerHTML = ''; if (m) $('regErr').appendChild(el('div', 'msg err', m)); };
+  showErr(err); if (err) return;
+  const data = Object.assign(f, { age, estoyAqui: true, consent: true, termsVersion: TERMS_VERSION, marketing: $('rMarketing').checked, at: new Date().toISOString() });
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Registering…';
+  let r = null, j = {};
+  try { if (REGISTER_URL) { r = await postJSON(REGISTER_URL, data, 15000); j = await r.json().catch(() => ({})); } } catch (x) { r = null; }
+  btn.disabled = false; btn.textContent = label;
+  if (r && r.status === 400) return showErr(j.error || 'Please check the form and try again.');
+  if (r && r.ok && j.existing) { openSignin(f.email, true); return toast('That email is already registered. We emailed you a code to open your account here.', 6000); }
+  // Saved on the server, or the phone is offline / the server is busy: keep going, syncReg() sends it later.
+  data.synced = !!(r && r.ok);
+  reg = data; store.set('fidara_reg', reg);
+  if (j.token) saveToken(j.token);
+  if (!data.synced) syncReg();
   wantLesson = 0;
-  location.hash = '#/lesson/1';
-  route();
-  toast('Welcome, ' + f.name + '! Starting with Course 1: Name recognition.', 4000);
+  location.hash = '#/lesson/1'; route(); // the welcome video plays first, then Course 1
+  toast(data.synced ? 'Welcome, ' + f.name + '! We emailed you a personal link.' : 'Welcome, ' + f.name + '! Saved on this phone; we will finish signing you up when you are online.', 4500);
 });
 let resetArmed = null;
 $('bReset').onclick = () => {
   if (!resetArmed) { $('bReset').textContent = 'Tap again to remove my details'; resetArmed = setTimeout(() => { resetArmed = null; $('bReset').textContent = 'Not you? Start over'; }, 4000); return; }
-  clearTimeout(resetArmed); resetArmed = null; $('bReset').textContent = 'Not you? Start over'; store.del('fidara_reg'); store.del('fidara_done'); store.del('fidara_review_used'); store.del('fidara_token'); token = ''; reviewUsed = 0; reg = null; done = []; location.hash = '#/'; route(); };
+  clearTimeout(resetArmed); resetArmed = null; $('bReset').textContent = 'Not you? Start over'; ['fidara_reg', 'fidara_done', 'fidara_review_used', 'fidara_intro_seen', 'fidara_install_done'].forEach(k => store.del(k)); saveToken(''); reviewUsed = 0; reg = null; done = []; location.hash = '#/'; route(); };
 
 /* ---------- home ---------- */
 function courseCard(i, nextUp) {
@@ -715,8 +823,8 @@ function courseCard(i, nextUp) {
     pl.innerHTML = PLAY;
   }
   th.append(pl);
-  if (isDone) th.append(el('span', 'ck', 'Done ✓'));
-  else if (!unlocked && reg) th.append(el('span', 'soon', 'Locked 🔒'));
+  if (isDone) { const s = el('span', 'ck'); s.innerHTML = ICON.check + ' Completed'; th.append(s); }
+  else if (!unlocked && reg) { const s = el('span', 'soon'); s.innerHTML = ICON.lock + ' Locked'; th.append(s); }
   else th.append(el('span', 'soon', V[n] ? 'Video' : 'Video soon'));
   const body = el('div', 'cbody'); body.append(el('h3', '', c.n), el('p', '', c.g));
   const m = el('div', 'meta');
@@ -727,15 +835,15 @@ function courseCard(i, nextUp) {
 function renderHome() {
   const next = nextUpN();
   const inApp = isStandalone();
-  $('register').hidden = inApp || !!reg;
-  $('dash').hidden = !reg && !inApp;
-  if (inApp && !reg) {
-    $('dash').innerHTML = '<div class="wrap"><div class="card" style="padding:32px;text-align:center;border-radius:24px"><h2 style="margin:0 0 10px;font-size:24px">Welcome to Fidara</h2><p style="margin:0 0 22px;color:var(--muted)">To activate Charlotte’s 10 puppy training courses, please register your box.</p><a class="pill sun" href="/install" style="display:inline-flex">Register in Browser →</a></div></div>';
-  }
-  $('topCta').textContent = reg ? 'My courses' : 'Register'; $('topCta').href = reg ? '#courses' : '/install';
-  $('heroCta').textContent = reg ? (done.length ? 'Continue: course ' + (next || 10) : 'Start course 1') : 'Register & Download App';
-  $('heroCta').href = reg ? '#/lesson/' + (next || 1) : '/install';
-  $('regLead').textContent = wantLesson ? 'Register once and course ' + wantLesson + ' (' + L[wantLesson - 1].n + ') opens right away. All 10 courses open at the same time.'
+  // In the installed app the sign-up form is shown right here: leaving for the browser would lose it on iPhone.
+  const regHref = inApp ? '#register' : '/install';
+  $('register').hidden = !!reg;
+  $('dash').hidden = !reg;
+  $('linkNotice').hidden = !(reg && reg.synced && !token);
+  $('topCta').textContent = reg ? 'My courses' : 'Register'; $('topCta').href = reg ? '#courses' : regHref;
+  $('heroCta').textContent = reg ? (done.length ? 'Continue: course ' + (next || 10) : 'Start course 1') : (inApp ? 'Register to start' : 'Register & Download App');
+  $('heroCta').href = reg ? '#/lesson/' + (next || 1) : regHref;
+  $('regLead').textContent = wantLesson ? 'Register once and your courses open right away, starting with Course 1.'
     : 'You found this code inside your Fidara box. Tell us about you and your puppy, and everything opens right away.';
   $('miniProg').hidden = !reg; paintInstall();
   if ($('pwaNotInstalledNotice')) $('pwaNotInstalledNotice').hidden = inApp;
@@ -780,7 +888,7 @@ function renderLesson(n) {
       if (card) {
         const dogName = (reg && reg.dog) || 'your puppy';
         const nextNum = n < 10 ? n + 1 : null;
-        card.innerHTML = '<div class="vdt"><div class="vdt-icon">🎉</div><div><b>Video finished! Now practice with ' + dogName + '.</b><p>Follow the 3 drill steps below. When ' + dogName + ' passes the “Ready when” test, tap the green <b>“Mark Complete”</b> button below to unlock ' + (nextNum ? 'Course ' + nextNum : 'Graduation') + '.</p></div></div><button class="pill sun small" id="bJumpDone">Jump to Practice & Complete ↓</button>';
+        card.innerHTML = '<div class="vdt"><div class="vdt-icon">' + ICON.check + '</div><div><b>Video finished. Now practice with ' + dogName + '.</b><p>Follow the 3 drill steps below. When ' + dogName + ' passes the “Ready when” test, tap the green <b>“Mark Complete”</b> button below to unlock ' + (nextNum ? 'Course ' + nextNum : 'Graduation') + '.</p></div></div><button class="pill sun small" id="bJumpDone">Go to practice and complete</button>';
         card.hidden = false;
         const btn = $('bJumpDone');
         if (btn) btn.onclick = () => { const db = $('doneBar'); if (db) db.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
@@ -814,8 +922,8 @@ function renderLesson(n) {
         toast('Course ' + num + ' is locked. Complete Course ' + (num - 1) + ' first!', 3000);
       };
     }
-    const iconContent = isDone ? '✓' : (!unlocked ? '🔒' : num);
-    a.append(el('i', '', iconContent), document.createTextNode(x.n));
+    const ic = el('i'); ic.innerHTML = isDone ? ICON.check : (!unlocked ? ICON.lock : num);
+    a.append(ic, document.createTextNode(x.n));
     sl.appendChild(a);
   });
   $('topCta').textContent = 'All courses'; $('topCta').href = '#/'; $('miniProg').hidden = true;
@@ -828,21 +936,22 @@ function paintDone() {
   const d = done.includes(cur);
   const dogName = (reg && reg.dog) || 'your puppy';
   const nextN = cur + 1;
-  $('doneTitle').textContent = d ? 'Course ' + cur + ' completed ✓' : 'Did ' + dogName + ' pass the test?';
+  $('doneTitle').textContent = d ? 'Course ' + cur + ' completed' : 'Did ' + dogName + ' pass the test?';
   const sub = $('doneSub');
   if (sub) {
     sub.textContent = d
       ? (cur < 10 ? 'Great job! Course ' + nextN + ' (' + L[cur].n + ') is now unlocked.' : 'All 10 courses complete! Graduation day.')
       : 'Tick it off once ' + dogName + ' passes the “Ready when” test above to unlock ' + (cur < 10 ? 'Course ' + nextN : 'graduation') + '.';
   }
-  $('bDone').textContent = d ? 'Course ' + cur + ' Done ✓ (tap to undo)' : '✓ Mark Course ' + cur + ' Complete' + (cur < 10 ? ' & Unlock Next' : '');
+  const laterDone = done.some(x => x > cur); // a later course is finished, so this one can no longer be un-ticked
+  $('bDone').textContent = d ? (laterDone ? 'Completed' : 'Completed · tap to undo') : 'Mark Course ' + cur + ' complete' + (cur < 10 ? ' and unlock the next' : '');
   $('bDone').className = d ? 'pill sun' : 'pill green';
 
   const nub = $('nextUnlockedBanner');
   if (nub) {
     if (d && cur < 10) {
       nub.hidden = false;
-      nub.innerHTML = '<span>🎉 Course ' + nextN + ' (' + L[cur].n + ') is unlocked!</span><a class="pill dark small" href="#/lesson/' + nextN + '">Start Course ' + nextN + ' →</a>';
+      nub.innerHTML = '<span>Course ' + nextN + ' (' + L[cur].n + ') is unlocked!</span><a class="pill dark small" href="#/lesson/' + nextN + '">Start Course ' + nextN + ' →</a>';
     } else {
       nub.hidden = true;
     }
@@ -857,7 +966,7 @@ function paintDone() {
       $('nextL').onclick = null;
     } else {
       $('nextL').href = 'javascript:void(0)';
-      $('nextL').textContent = 'Course ' + nextN + ' 🔒';
+      $('nextL').innerHTML = 'Course ' + nextN + ' ' + ICON.lock;
       $('nextL').className = 'pill line small';
       $('nextL').onclick = e => {
         e.preventDefault();
@@ -874,7 +983,7 @@ function paintDone() {
     const unl = isUnlocked(num);
     a.classList.toggle('d', isD);
     a.classList.toggle('locked', !unl);
-    a.firstChild.textContent = isD ? '✓' : (!unl ? '🔒' : num);
+    a.firstChild.innerHTML = isD ? ICON.check : (!unl ? ICON.lock : num);
     if (!unl) {
       a.onclick = e => {
         e.preventDefault();
@@ -885,23 +994,84 @@ function paintDone() {
     }
   });
 }
+let advanceT = null;
 $('bDone').onclick = () => {
-  const was = done.includes(cur);
-  done = was ? done.filter(x => x !== cur) : done.concat(cur).sort((a, b) => a - b); store.set('fidara_done', done); paintDone(); pushProgress();
-  if (!was) {
-    const dogName = (reg && reg.dog) || 'your puppy';
-    toast(done.length >= 10 ? '🎉 All 10 courses done! Graduation day for ' + dogName + '!' : '🎉 Course ' + cur + ' done! Course ' + (cur + 1) + ' is now unlocked.', 4500);
-  }
+  const was = done.includes(cur), at = cur;
+  if (was && done.some(x => x > at)) return toast('You already finished later courses, so Course ' + at + ' stays complete.', 3500);
+  done = was ? done.filter(x => x !== at) : done.concat(at).sort((a, b) => a - b); store.set('fidara_done', done); paintDone(); pushProgress();
+  clearTimeout(advanceT);
+  if (was) return;
+  const dogName = (reg && reg.dog) || 'your puppy';
+  if (done.length >= 10) return toast('All 10 courses complete. Congratulations to you and ' + dogName + '!', 5000);
+  if (at >= 10) return toast('Course 10 complete.', 3500);
+  toast('Course ' + at + ' complete. Opening Course ' + (at + 1) + '…', 2500);
+  // Open the next course's video. Waits a moment so the tick is seen; cancelled if they undo or move away.
+  advanceT = setTimeout(() => {
+    if (cur === at && done.includes(at) && document.body.dataset.view === 'lesson' && (mode === 'idle' || mode === 'sent')) location.hash = '#/lesson/' + (at + 1);
+  }, 1600);
 };
+
+/* ---------- welcome page (Charlotte's intro): shown every time the app is opened, then the next course ----------
+   The greeting is for the owner (they watch and teach), never the puppy. */
+const introSeen = () => !!store.get('fidara_intro_seen', 0);
+let launchWelcome = true;   // true until the first screen of this app launch has been chosen
+function showIntro() {
+  stopStream(); document.title = 'Welcome · Fidara'; document.body.dataset.view = 'intro';
+  $('vHome').hidden = true; $('vLesson').hidden = true; $('vIntro').hidden = false;
+  if ($('pwaNotInstalledNotice')) $('pwaNotInstalledNotice').hidden = true;
+  $('installBar').hidden = true;
+  const first = reg && String(reg.name || '').trim().split(/\s+/)[0];
+  const pup = reg && String(reg.dog || '').trim();
+  const n = nextUpN(), back = done.length > 0;
+  $('introTitle').textContent = first ? (back ? 'Welcome back, ' + first + '!' : 'Hey ' + first + '! Meet Charlotte') : 'Meet Charlotte, your trainer';
+  $('introSub').textContent = !back
+    ? 'Watch this short welcome first. Then Course 1 opens' + (pup ? ' and you can start teaching ' + pup + '.' : '.')
+    : n ? 'Course ' + n + ' is next' + (pup ? ' for you and ' + pup : '') + '. Charlotte\'s welcome is here any time.'
+        : 'All 10 courses are done. Great work' + (pup ? ' with ' + pup : '') + '!';
+  $('introGo').textContent = !back ? 'Start Course 1 →' : n ? 'Continue Course ' + n + ' →' : 'See my courses →';
+  $('introSkip').textContent = back ? 'Go to my courses' : 'Skip the welcome';
+  const v = $('introVid'); v.controls = false; $('introPlay').hidden = false; $('introErr').hidden = true;
+  window.scrollTo(0, 0);
+}
+function finishIntro() {
+  const v = $('introVid'); try { v.pause(); } catch (e) {}
+  store.set('fidara_intro_seen', 1);
+  $('vIntro').hidden = true;
+  const n = done.length ? nextUpN() : 1;
+  const to = n ? '#/lesson/' + n : '#/';
+  if (location.hash === to) route(); else location.hash = to;
+}
+function introToHome() {
+  try { $('introVid').pause(); } catch (e) {}
+  store.set('fidara_intro_seen', 1); $('vIntro').hidden = true;
+  if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/';
+}
+$('introPlay').onclick = () => {
+  const v = $('introVid'); $('introPlay').hidden = true; v.controls = true;
+  const p = v.play(); if (p && p.catch) p.catch(() => { $('introPlay').hidden = false; v.controls = false; $('introErr').hidden = false; });
+};
+$('introVid').addEventListener('ended', finishIntro);
+$('introVid').addEventListener('error', () => { $('introErr').hidden = false; $('introPlay').hidden = true; });
+$('introGo').onclick = finishIntro;
+$('introSkip').onclick = e => { e.preventDefault(); if (done.length) introToHome(); else finishIntro(); };
 
 /* ---------- router ---------- */
 function route() {
-  if (location.hash === '#register') { location.href = '/install'; return; }
+  const inApp = isStandalone();
+  if (location.hash === '#register' && !inApp && !reg) { location.href = '/install'; return; }
   const bm = location.hash.match(/^#\/back\/([\w.-]+)/);
-  if (bm) { restore(bm[1]); return; }
+  if (bm) {
+    // Same account already on this phone (the installed icon opens with the link every time): no need to ask the server.
+    if (!(reg && token === bm[1])) { restore(bm[1]); return; }
+    history.replaceState(null, '', location.pathname + location.search + '#/');
+  }
   const m = location.hash.match(/^#\/lesson\/(\d+)/);
   const n = m ? +m[1] : 0;
   if (mode !== 'idle' && mode !== 'review') resetRecorder();
+  $('vIntro').hidden = true; try { $('introVid').pause(); } catch (e) {}
+  const launch = launchWelcome; launchWelcome = false;
+  // first open ever, or any new launch of the app that lands on the start page (a direct course link still opens that course)
+  if (reg && ((!introSeen() && !done.length) || (launch && !n && (!location.hash || location.hash === '#/')))) { showIntro(); return; }
   if (n >= 1 && n <= 10 && reg) {
     if (!isUnlocked(n)) {
       const curNext = nextUpN() || 1;
@@ -910,17 +1080,17 @@ function route() {
       return;
     }
     document.body.dataset.view = 'lesson'; $('vHome').hidden = true; $('vLesson').hidden = false;
-    if ($('pwaNotInstalledNotice')) $('pwaNotInstalledNotice').hidden = isStandalone();
+    if ($('pwaNotInstalledNotice')) $('pwaNotInstalledNotice').hidden = inApp;
     renderLesson(n); window.scrollTo(0, 0); return;
   }
   if (n >= 1 && n <= 10 && !reg) {
-    location.href = '/install';
-    return;
+    if (!inApp) { location.href = '/install'; return; }
+    history.replaceState(null, '', location.pathname + location.search + '#register'); // in the app: register right here
   }
   stopStream(); document.title = 'Fidara Puppy Training'; document.body.dataset.view = 'home';
   $('vLesson').hidden = true; $('vHome').hidden = false;
   renderHome();
-  const id = location.hash.slice(1); if (id && id[0] !== '/') setTimeout(() => { const t = $(id); if (t) t.scrollIntoView(); }, 30); else if (!n) window.scrollTo(0, 0);
+  const id = location.hash.slice(1); if (id && id[0] !== '/') setTimeout(() => { const t = $(id); if (t) t.scrollIntoView(); }, 30); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 
@@ -1024,7 +1194,7 @@ async function send() {
     mode = 'sent'; ui(); clearPreview(); v.removeAttribute('controls');
     const b = el('div', 'row'); b.style.marginTop = '12px'; const a = el('a', 'pill green', 'Back to all courses'); a.href = '#/'; b.appendChild(a);
     say('Sent! Charlotte will review course ' + cur + ' and email you at ' + email + '.', 'ok', b);
-    $('empty').hidden = false; $('empty').querySelector('b').textContent = 'Video sent ✓'; $('empty').querySelector('span').textContent = 'Check your email for a receipt.';
+    $('empty').hidden = false; $('empty').querySelector('b').textContent = 'Video sent'; $('empty').querySelector('span').textContent = 'Check your email for a receipt.';
   } catch (e) {
     if (e.message === 'used') { reviewUsed = cur; store.set('fidara_review_used', cur); $('bSend').disabled = false; $('bAgain').disabled = false; $('prog').hidden = true; say('Your box’s video review has already been used. Check your email for Charlotte’s reply, or write to her by replying to it.', 'err'); return; }
     const msg = e.message === 'too big' ? 'That video is too large. Please record a shorter one (5 minutes or less).'
@@ -1065,7 +1235,12 @@ $('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prom
 $('installNo').onclick = () => { store.set('fidara_install_no', 1); paintInstall(); };
 if ('serviceWorker' in navigator && SEND_URL && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 
-route(); syncReg();
+// Start. A token without details (a cookie from Android's browser, or a failed restore last time): fetch the account first.
+if (token && !reg && !/^#\/back\//.test(location.hash)) restore(token); else route();
+syncReg(); reportAppOpen();
+window.addEventListener('online', () => { syncReg(); reportAppOpen(); });
+// For testing on real phones: tap the Fidara logo 5 times to open the phone check page (works inside the installed app).
+{ let taps = 0, tt; document.querySelector('.brand').addEventListener('click', () => { taps++; clearTimeout(tt); tt = setTimeout(() => { taps = 0; }, 1500); if (taps >= 5) location.href = '/check.html'; }); }
 </script>
 </body>
 </html>

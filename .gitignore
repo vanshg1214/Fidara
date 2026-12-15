@@ -5,3 +5,6 @@ server/data/
 *.log
 raw_videos/
 scratch/
+server/e2e-shots/
+/data/
+/uploads/
