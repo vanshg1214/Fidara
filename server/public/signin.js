@@ -18,6 +18,8 @@
   // Enter in a field presses the main button. Buttons are type=button so this never submits a form around it.
   const onEnter = (input, fn) => input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } });
 
+  // links in the sign-in box: at least 44px tall so they are easy to tap
+  const LINK = 'display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:700';
   function mount(box, opts) {
     opts = opts || {};
     let email = opts.email || '', challenge = '';
@@ -33,6 +35,7 @@
       const lab = mk('label', 'f', 'Your email'); lab.htmlFor = 'fsEmail';
       const inp = mk('input', 'in'); inp.id = 'fsEmail'; inp.type = 'email'; inp.autocomplete = 'email'; inp.inputMode = 'email'; inp.value = email;
       const err = mk('div'); err.setAttribute('role', 'alert');
+      inp.style.marginBottom = '14px';
       const btn = mk('button', 'pill sun', 'Email me a code'); btn.type = 'button'; btn.style.width = '100%';
       const go = async () => {
         email = inp.value.trim();
@@ -53,7 +56,7 @@
       box.appendChild(mk('p', 'hint', 'We sent a 6-digit code to ' + email + '. It works for 15 minutes. Not there? Check your spam or promotions folder.'));
       const lab = mk('label', 'f', '6-digit code'); lab.htmlFor = 'fsCode';
       const inp = mk('input', 'in'); inp.id = 'fsCode'; inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.maxLength = 6;
-      inp.style.cssText = 'font-size:24px;letter-spacing:8px;text-align:center';
+      inp.style.cssText = 'font-size:24px;letter-spacing:8px;text-align:center;margin-bottom:14px';
       inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) go(); });
       const err = mk('div'); err.setAttribute('role', 'alert');
       const btn = mk('button', 'pill sun', 'Open my courses'); btn.type = 'button'; btn.style.width = '100%';
@@ -69,12 +72,13 @@
       };
       btn.onclick = go; onEnter(inp, go);
       const again = mk('p', 'hint'); again.style.textAlign = 'center';
-      const resend = mk('a', '', 'Send a new code'); resend.href = '#'; resend.onclick = async (e) => {
+      const resend = mk('a', '', 'Send a new code'); resend.href = '#'; resend.style.cssText = LINK; resend.onclick = async (e) => {
         e.preventDefault(); const r = await post('/api/login/start', { email });
         if (r.ok) { challenge = r.j.challenge; showErr(err, ''); err.appendChild(mk('div', 'msg ok', 'A new code is on its way. Use the newest email.')); } else showErr(err, r.j.error || 'Could not send a new code.');
       };
-      const other = mk('a', '', 'Use a different email'); other.href = '#'; other.onclick = (e) => { e.preventDefault(); emailStep(); };
-      again.append(resend, document.createTextNode(' · '), other);
+      const other = mk('a', '', 'Use a different email'); other.href = '#'; other.style.cssText = LINK; other.onclick = (e) => { e.preventDefault(); emailStep(); };
+      again.style.cssText += ';display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:10px 0 0';
+      again.append(resend, other);
       box.append(lab, inp, err, btn, again);
       addCancel();
       setTimeout(() => inp.focus(), 50);
@@ -83,7 +87,8 @@
     function addCancel() {
       if (!opts.onCancel) return;
       const p = mk('p', 'hint'); p.style.textAlign = 'center';
-      const a = mk('a', '', 'Back to registration'); a.href = '#'; a.onclick = (e) => { e.preventDefault(); box.hidden = true; box.innerHTML = ''; opts.onCancel(); };
+      p.style.margin = '6px 0 0';
+      const a = mk('a', '', 'Back to registration'); a.href = '#'; a.style.cssText = LINK; a.onclick = (e) => { e.preventDefault(); box.hidden = true; box.innerHTML = ''; opts.onCancel(); };
       p.appendChild(a); box.appendChild(p);
     }
 

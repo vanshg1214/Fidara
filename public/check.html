@@ -29,7 +29,7 @@ small{display:block;text-align:center;color:#55705F;margin-top:14px}
 <main>
   <div id="list"></div>
   <div class="btns">
-    <a class="btn go" href="/?source=pwa#/" id="back">← Back to the app</a>
+    <a class="btn go" href="/?source=pwa#/" id="back">Back to the app</a>
     <button class="copy" id="copy" type="button">Copy this report</button>
     <button class="reset" id="reset" type="button">Reset this phone (start the test again)</button>
   </div>
@@ -74,7 +74,7 @@ const mask = (e) => String(e || '').replace(/^(.).*(@.*)$/, '$1•••$2');
   add(cam ? 'ok' : 'bad', cam ? 'Camera can be used for the video review' : 'Live camera not available', cam ? '' : 'The app offers the phone’s camera app or a saved video instead.');
   add('info', 'Stored on this phone', ['fidara_reg', 'fidara_token', 'fidara_done', 'fidara_intro_seen', 'fidara_install_done', 'fidara_review_used'].filter((k) => localStorage.getItem(k) != null).join(', ') || 'nothing');
   $('when').textContent = 'Checked ' + new Date().toLocaleString();
-  if (!standalone) { $('back').href = '/install'; $('back').textContent = '← Back to registration'; }
+  if (!standalone) { $('back').href = '/install'; $('back').textContent = 'Back to registration'; }
 })();
 $('copy').onclick = async () => { const t = 'Fidara phone check ' + new Date().toISOString() + '\n' + rows.join('\n'); try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; } catch (e) { window.prompt('Copy this report:', t); } };
 let armed = false;

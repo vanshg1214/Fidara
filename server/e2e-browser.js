@@ -62,7 +62,7 @@ const FORM = (email) => [['rName', 'Ana Lopez'], ['rEmail', email], ['rDog', 'Co
 
   // form errors stay on the form
   await safari.fill([['rName', 'Ana']]); await safari.click('#bSubmitReg'); await wait(300);
-  ok(await safari.js('document.getElementById("regErr").textContent.length > 0') && await safari.shown('stepRegister'), '   incomplete form shows an error, stays on Step 1');
+  ok(await safari.js(`!!document.querySelector(".field-err") && document.activeElement && document.activeElement.getAttribute("aria-invalid") === "true"`) && await safari.shown("stepRegister"), "   incomplete form: error shown under the first missing field, which gets focus; stays on Step 1");
   await safari.fill(FORM('ana@example.com')); await safari.click('#ages .chip:nth-child(2)'); await safari.click('#bSubmitReg');
   ok(await safari.until('location.search.includes("s=2") && location.hash.startsWith("#/back/")', 8000), '   registration reloads as Step 2 with the token in the address');
   await wait(800);

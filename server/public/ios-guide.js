@@ -15,10 +15,10 @@
   const autoVariant = browser === 'chrome' ? 'chrome' : isIPad ? 'ipad' : (safariMajor && safariMajor < 26) ? 'ios18' : 'ios26';
 
   const VARIANTS = {
-    ios26: { label: 'Safari on iOS 26 (••• button at the bottom)', pointer: 'bottom-right' },
-    ios18: { label: 'Safari on iOS 18 or older (Share button at the bottom)', pointer: 'bottom-center' },
-    ipad: { label: 'Safari on iPad (Share button at the top)', pointer: 'top-right' },
-    chrome: { label: 'Chrome on iPhone (Share button at the top)', pointer: 'top-right' }
+    ios26: { label: 'iOS 26 Safari: ••• at the bottom', pointer: 'bottom-right' },
+    ios18: { label: 'iOS 18 or older: Share at the bottom', pointer: 'bottom-center' },
+    ipad: { label: 'iPad Safari: Share at the top', pointer: 'top-right' },
+    chrome: { label: 'Chrome on iPhone: Share at the top', pointer: 'top-right' }
   };
   const SHARE_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   const ADD_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -83,12 +83,9 @@
 
   /* ---------- styles (scoped with ig-) ---------- */
   const CSS = `
-.ig{background:#fff;border:1px solid #D0DFC9;border-radius:22px;padding:16px;text-align:left;margin-top:12px}
-.ig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.ig-head h3{margin:0;font-size:17px;color:var(--deep)}
-.ig-chip{font-size:12px;font-weight:700;background:var(--mint);color:var(--forest);border-radius:999px;padding:4px 10px}
-.ig-stage{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}
-@media (max-width:560px){.ig-stage{grid-template-columns:1fr;gap:14px;justify-items:center;text-align:center}.ig-stage .ig-phone{width:min(180px,50vw)}}
+.ig{text-align:left;margin-top:2px}
+.ig-stage{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:center;background:var(--mint);border-radius:20px;padding:20px}
+@media (max-width:560px){.ig-stage{grid-template-columns:1fr;gap:16px;justify-items:center;text-align:center;padding:18px 16px 20px}.ig-stage .ig-phone{width:min(172px,46vw)}}
 .ig-phone{width:100%;aspect-ratio:9/18.5;background:#111;border-radius:26px;padding:6px;box-shadow:0 14px 30px -12px rgba(15,51,37,.5);position:relative}
 .ig-screen{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden;background:#F4F6F5;font-family:-apple-system,system-ui,sans-serif;font-size:9px;color:#111;animation:igIn .35s ease}
 @keyframes igIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
@@ -136,23 +133,26 @@
 .ig-mi.ig-hit{outline:none;background:#FFF1C2;animation:none}.ig-mi.ig-hit::after{left:auto;right:16px}
 @keyframes igPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,60,.9)}60%{box-shadow:0 0 0 9px rgba(255,201,60,0)}}
 @keyframes igTap{0%{transform:scale(.55);opacity:1}80%,100%{transform:scale(1.5);opacity:0}}
-.ig-cap .ig-n{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
-.ig-cap h4{font-family:'Poppins',sans-serif;font-size:19px;line-height:1.25;margin:4px 0 6px;color:var(--deep)}
-.ig-cap p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.ig-cap{max-width:34ch}
+.ig-cap .ig-n{font-size:14px;font-weight:700;color:var(--leaf);font-family:'Poppins',sans-serif}
+.ig-cap h4{font-family:'Poppins',sans-serif;font-size:20px;line-height:1.25;margin:2px 0 6px;color:var(--deep)}
+.ig-cap p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
 .ig-ic{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:7px;background:var(--mint);color:#0A7AFF;vertical-align:-4px;font-size:15px}
-.ig-dots{display:flex;gap:6px;justify-content:center;margin:14px 0 10px}
-.ig-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#CBD3C7;cursor:pointer}
-.ig-dots button[aria-current=true]{width:24px;border-radius:6px;background:var(--forest)}
+.ig-dots{display:flex;justify-content:center;margin:8px 0 6px}
+.ig-dots button{width:28px;height:32px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.ig-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#C3CEC6;transition:width .2s}
+.ig-dots button[aria-current=true]::before{width:22px;border-radius:6px;background:var(--forest)}
 .ig-nav{display:flex;gap:10px}
-.ig-nav button{flex:1;min-height:50px;border-radius:999px;font-weight:800;font-family:'Poppins',sans-serif;font-size:15.5px;cursor:pointer;border:2px solid var(--forest)}
-.ig-back{background:#fff;color:var(--forest);flex:0 0 96px!important}
+.ig-nav button{flex:1;min-height:54px;border-radius:999px;font-weight:700;font-family:'Poppins',sans-serif;font-size:16.5px;cursor:pointer;border:2px solid var(--forest)}
+.ig-back{background:#fff;color:var(--forest);flex:0 0 104px!important}
 .ig-next{background:var(--forest);color:#fff}
 .ig-next.done{background:var(--sun);border-color:var(--sun);color:var(--deep)}
-.ig-alt{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
-.ig-alt select{font:inherit;font-size:13px;margin-top:6px;max-width:100%;padding:6px;border-radius:10px;border:1px solid #CBD3C7;background:#fff}
+.ig-alt{margin-top:14px}
+.ig-alt label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ig-alt select{display:block;width:100%;min-height:46px;font-size:15px;padding:8px 36px 8px 12px;border-radius:12px;border:2px solid var(--field,#C9D2C6);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F5C45' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;color:var(--ink);text-overflow:ellipsis}
 .ig-warn{background:#FFF7E6;border:2px solid #F5B942;border-radius:16px;padding:14px;margin-bottom:12px;color:#5E3800;font-size:14.5px}
 .ig-warn .ig-wt{display:block;font-family:'Poppins',sans-serif;font-size:16px;margin-bottom:4px}
-.ig-warn button{margin-top:10px;width:100%;min-height:46px;border-radius:999px;border:0;background:var(--forest);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.ig-warn button{margin-top:10px;width:100%;min-height:50px;border-radius:999px;border:0;background:var(--forest);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .ig-pointer{position:fixed;z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;color:var(--deep)}
 .ig-pointer span{background:var(--sun);border-radius:12px;padding:6px 10px;box-shadow:0 8px 20px -6px rgba(0,0,0,.4)}
 .ig-pointer i{font-style:normal;font-size:34px;line-height:1;animation:igBounce .9s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
@@ -184,13 +184,12 @@
       const s = list[i], last = i === list.length - 1;
       if (browser === 'inapp') { root.innerHTML = warnHtml(); const c = root.querySelector('[data-copy]'); if (c) c.onclick = () => copy(c); return paintPointer(); } // steps only work once in Safari
       root.innerHTML = warnHtml() +
-        '<div class="ig-head"><h3>Add Fidara to your ' + (isIPad ? 'iPad' : 'iPhone') + '</h3><span class="ig-chip">' + (browser === 'chrome' ? 'Chrome' : 'Safari') + ' · step ' + (i + 1) + ' of ' + list.length + '</span></div>' +
         '<div class="ig-stage"><div class="ig-phone" aria-hidden="true"><div class="ig-screen">' + screen(s.screen, variant, iconUrl) + '</div></div>' +
-        '<div class="ig-cap" aria-live="polite"><div class="ig-n">Step ' + (i + 1) + '</div><h4>' + s.title + '</h4><p>' + s.text + '</p></div></div>' +
+        '<div class="ig-cap" aria-live="polite"><div class="ig-n">Step ' + (i + 1) + ' of ' + list.length + (browser === 'chrome' ? ' in Chrome' : '') + '</div><h4>' + s.title + '</h4><p>' + s.text + '</p></div></div>' +
         '<div class="ig-dots">' + list.map((x, k) => '<button type="button" aria-label="Step ' + (k + 1) + '"' + (k === i ? ' aria-current="true"' : '') + ' data-step="' + k + '"></button>').join('') + '</div>' +
         '<div class="ig-nav">' + (i ? '<button type="button" class="ig-back">‹ Back</button>' : '') +
         '<button type="button" class="ig-next' + (last ? ' done' : '') + '">' + (last ? 'I added Fidara' : 'Next step') + '</button></div>' +
-        '<div class="ig-alt">My screen looks different:<br><select aria-label="Choose what your screen looks like">' +
+        '<div class="ig-alt"><label for="igVariant">Screen looks different? Pick yours:</label><select id="igVariant">' +
         Object.keys(VARIANTS).map((k) => '<option value="' + k + '"' + (k === variant ? ' selected' : '') + '>' + VARIANTS[k].label + '</option>').join('') + '</select></div>';
       root.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { i = +b.dataset.step; render(); }; });
       const back = root.querySelector('.ig-back'); if (back) back.onclick = () => { i--; render(); };

@@ -52,6 +52,7 @@ Two parts, no build tooling:
 - `public/` is duplicated in `server/public/` (Vercel serves the latter) and `app.html` is a copy of `install.html`: copy changes to all of them.
 - Routing is hash-based (`#/lesson/N`; other hashes like `#courses` are in-page anchors handled in `route()`). An unregistered visitor opening a lesson link is held on the registration form, then forwarded (`wantLesson`).
 - `studio.html` is fully local (IndexedDB, never uploaded), a separate tool for Charlotte.
+- Layout rules (checked at 375×667, 390×844, 412×915): nothing wider than the screen, tap targets at least 44px, text at least 13px, no all-caps labels, no arrows appended to button text, buttons fit on one line. On phones `/install` is a full-width sheet over the green header; form errors appear under the field they belong to and focus it. The welcome video is sized from the screen height so its Start button stays on screen.
 - Style: no emoji anywhere in the customer UI, emails or admin. Use the inline SVG line icons (`ICON.check`, `ICON.lock` in `index.html`; same paths elsewhere) or plain text.
 - Fonts are self-hosted in `public/fonts/` (Latin subset of Poppins, Nunito Sans, Fraunces).
 

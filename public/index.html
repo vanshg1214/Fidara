@@ -41,7 +41,7 @@ a{color:var(--forest)}
 h1,h2,h3,.pop{font-family:'Poppins',sans-serif}
 em.serif{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;color:var(--sun);letter-spacing:-.01em}
 .wrap{max-width:1140px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-.eyebrow{font-family:'Poppins',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--leaf)}
+.eyebrow{font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;letter-spacing:0;color:var(--leaf)}
 .on-dark .eyebrow,.eyebrow.light{color:var(--pale)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--sun);color:var(--deep);padding:8px 14px;border-radius:999px;z-index:20;font-weight:700}
 .skip:focus{left:12px}
@@ -56,7 +56,7 @@ em.serif{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;
 .pill.dark{background:var(--deep);color:#fff}
 .pill.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .pill.line:hover{background:rgba(255,255,255,.1)}
-.pill.small{padding:8px 16px;font-size:14px;min-height:40px}
+.pill.small{padding:8px 16px;font-size:14px;min-height:44px}
 .pill.big{flex:1 1 200px;font-size:18px;min-height:56px}
 .dot{width:12px;height:12px;border-radius:50%;background:currentColor;display:inline-block}
 .row{display:flex;flex-wrap:wrap;gap:10px}
@@ -64,7 +64,7 @@ em.serif{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;
 /* header */
 .top{background:rgba(15,51,37,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,255,255,.08)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding-top:env(safe-area-inset-top,0px)}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Poppins',sans-serif;font-weight:800;font-size:23px;color:#fff;text-decoration:none;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;min-height:44px;gap:10px;font-family:'Poppins',sans-serif;font-weight:800;font-size:23px;color:#fff;text-decoration:none;letter-spacing:-.01em}
 .nav{display:flex;gap:6px}
 .nav a{color:var(--pale);text-decoration:none;font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px}
 .nav a:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -92,14 +92,17 @@ body[data-view=lesson] .nav{display:none}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
 /* first-open intro */
 #vIntro{background:var(--deep);color:#fff;min-height:calc(100vh - 60px);display:flex;align-items:flex-start;justify-content:center}
-.intro-wrap{width:100%;max-width:420px;padding:28px 20px calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-.intro-wrap h1{font-size:clamp(28px,7vw,38px);line-height:1.1;margin:0;letter-spacing:-.02em}
+.intro-wrap{width:100%;max-width:420px;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.intro-wrap h1{font-size:clamp(27px,7vw,36px);line-height:1.12;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.intro-wrap .sub{max-width:32ch;text-wrap:pretty}
 .intro-wrap .sub{color:#DCEBE2;margin:0}
-.intro-phone{position:relative;width:min(70vw,280px,calc(48vh * 9 / 16));transform:none;margin:6px 0}
+/* the video is sized from the screen height so the Start button stays on screen, even on a small iPhone */
+.intro-phone{position:relative;width:min(70vw,280px,max(150px,calc((100vh - 380px) * 9 / 16)));transform:none;margin:4px 0}
+@supports (height:100svh){.intro-phone{width:min(70vw,280px,max(150px,calc((100svh - 380px) * 9 / 16)))}}
 .intro-phone video{object-fit:contain}
 .intro-play{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;border:0;background:var(--sun);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
 .intro-wrap .pill.big{width:100%;flex:none}
-.intro-skip{color:var(--pale);font-size:15px}
+.intro-skip{color:var(--pale);font-size:15px;display:inline-flex;align-items:center;min-height:44px;margin-top:-6px}
 body[data-view=intro] .nav,body[data-view=intro] .who{display:none}
 .signin h3{margin:0 0 6px}
 .float{position:absolute;background:#fff;color:var(--deep);border-radius:16px;padding:10px 16px;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;animation:bob 5s ease-in-out infinite;white-space:nowrap;z-index:3}
@@ -109,14 +112,14 @@ body[data-view=intro] .nav,body[data-view=intro] .who{display:none}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @media(max-width:760px){
   .stage-phone{width:min(210px,48vw)}
-  .float{padding:7px 11px;font-size:11.5px;gap:6px;border-radius:12px;white-space:normal;max-width:115px;line-height:1.25}
+  .float{padding:7px 11px;font-size:13px;gap:6px;border-radius:12px;white-space:normal;max-width:115px;line-height:1.25}
   .float i{width:22px;height:22px;font-size:11px}
   .float.a{right:calc(100% + 8px);bottom:20%}
   .float.b{left:calc(100% + 8px);top:12%}
 }
 @media(max-width:400px){
   .stage-phone{width:180px}
-  .float{padding:5px 9px;font-size:10.5px;gap:5px;max-width:95px}
+  .float{padding:6px 10px;font-size:13px;gap:6px;max-width:112px}
   .float.a{right:calc(100% + 6px)}
   .float.b{left:calc(100% + 6px)}
 }
@@ -174,7 +177,7 @@ svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
 .thumb .bn{position:absolute;left:14px;bottom:-14px;font-family:'Poppins',sans-serif;font-weight:800;font-size:96px;line-height:1;color:rgba(255,255,255,.18)}
 .thumb .play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .2s}
 .course:hover .play{transform:scale(1.1)}
-.thumb .soon{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 11px;font-family:'Poppins',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.04em}
+.thumb .soon{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 11px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;letter-spacing:.02em}
 .thumb .ck{position:absolute;top:12px;left:12px;background:var(--sun);color:var(--deep);border-radius:999px;padding:3px 12px;font-family:'Poppins',sans-serif;font-weight:700;font-size:12px}
 .cbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .cbody h3{margin:0;font-size:19px;line-height:1.2}
@@ -258,7 +261,7 @@ textarea.in{min-height:84px;resize:vertical}
 .steps p{margin:4px 0 0;color:var(--muted)}
 .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
 .boxes>div{border-radius:20px;padding:20px;font-size:16px}
-.boxes .k{font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--forest);margin-bottom:8px}
+.boxes .k{font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;color:var(--forest);margin-bottom:8px}
 .boxes ul{margin:0;padding-left:18px}
 .boxes .ready{background:var(--sun);color:var(--deep)}
 .boxes .ready .k{color:var(--deep)}
@@ -267,7 +270,7 @@ textarea.in{min-height:84px;resize:vertical}
 .donebar span{color:var(--pale);font-size:15px}
 .side{position:sticky;top:84px}
 .side .card{padding:18px}
-.side h3{margin:0 0 10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.side h3{margin:0 0 10px;font-size:15px;color:var(--muted)}
 .side a.cl{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 .side a.cl:hover{background:var(--mint)}
 .side a.cl[aria-current=page]{background:var(--forest);color:#fff}
@@ -285,7 +288,7 @@ textarea.in{min-height:84px;resize:vertical}
 
 .lesson-guide{background:var(--paper);border:2px solid var(--pale);border-radius:20px;padding:18px 22px;margin:20px 0 24px;box-shadow:var(--shadow)}
 .guide-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.guide-badge{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:var(--forest);font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.guide-badge{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:var(--forest);font-family:'Poppins',sans-serif;font-weight:700;font-size:13.5px;padding:4px 12px;border-radius:999px}
 .guide-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;color:var(--deep)}
 .guide-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .g-step{display:flex;gap:12px;align-items:flex-start}
@@ -344,7 +347,7 @@ textarea.in{min-height:84px;resize:vertical}
       <span><b>Get the Fidara app.</b> Add it to your home screen to open your courses in one tap.</span>
     </div>
     <div style="display:flex;gap:8px">
-      <a class="pill sun small" href="/install" style="font-size:13px;padding:6px 14px;min-height:36px">Install the app</a>
+      <a class="pill sun small" href="/install" style="font-size:14px;padding:6px 16px;min-height:44px">Install the app</a>
     </div>
   </div>
 </div>
@@ -363,7 +366,7 @@ textarea.in{min-height:84px;resize:vertical}
     <div class="stage-phone">
       <div class="phone"><video controls playsinline preload="metadata" poster="media/charlotte-poster.jpeg" src="media/charlotte-intro.mp4" aria-label="Charlotte welcomes you to Fidara"></video></div>
       <div class="float a"><i><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></i>Course 2 · Sit</div>
-      <div class="float b"><i>▶</i>Video review inside</div>
+      <div class="float b"><i><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Video review inside</div>
     </div>
   </div></div>
 
@@ -475,7 +478,6 @@ textarea.in{min-height:84px;resize:vertical}
 <!-- ================= WELCOME (every time the app opens; Charlotte's intro) ================= -->
 <section id="vIntro" hidden>
   <div class="intro-wrap">
-    <div class="eyebrow light">Welcome to Fidara</div>
     <h1 id="introTitle">Meet Charlotte, your trainer</h1>
     <p class="sub" id="introSub">Watch this short welcome first. Then Course 1 opens.</p>
     <div class="phone intro-phone">
@@ -483,7 +485,7 @@ textarea.in{min-height:84px;resize:vertical}
       <button class="intro-play" id="introPlay" type="button" aria-label="Play Charlotte's welcome"><svg width="44" height="44" viewBox="0 0 24 24" fill="#0F3325" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
     </div>
     <div class="msg err" id="introErr" hidden>The welcome video could not play right now. You can start Course 1 and watch it later on the home page.</div>
-    <button class="pill sun big" id="introGo" type="button">Start Course 1 →</button>
+    <button class="pill sun big" id="introGo" type="button">Start Course 1</button>
     <a href="#" class="intro-skip" id="introSkip">Skip the welcome</a>
   </div>
 </section>
@@ -492,7 +494,7 @@ textarea.in{min-height:84px;resize:vertical}
 <section id="vLesson" hidden>
   <div class="lesson-top"><div class="wrap">
     <div class="crumb">
-      <a class="pill line small" href="#/">← All courses</a>
+      <a class="pill line small" href="#/">All courses</a>
       <div class="row">
         <a class="pill line small" id="prevL">Previous</a>
         <a class="pill sun small" id="nextL">Next course</a>
@@ -828,7 +830,7 @@ function courseCard(i, nextUp) {
   else th.append(el('span', 'soon', V[n] ? 'Video' : 'Video soon'));
   const body = el('div', 'cbody'); body.append(el('h3', '', c.n), el('p', '', c.g));
   const m = el('div', 'meta');
-  const actionText = isDone ? 'Review again →' : (!unlocked && reg ? 'Finish Course ' + (n - 1) + ' to unlock' : (isNext ? 'Next up →' : 'Start →'));
+  const actionText = isDone ? 'Review again' : (!unlocked && reg ? 'Finish Course ' + (n - 1) + ' to unlock' : (isNext ? 'Next up' : 'Start'));
   m.append(el('span', '', c.dur + ' lesson'), el('span', '', actionText));
   body.append(m); a.append(th, body); return a;
 }
@@ -871,7 +873,7 @@ function observe() { document.querySelectorAll('.reveal:not(.in)').forEach(x => 
 let cur = 1;
 function renderLesson(n) {
   cur = n; const c = L[n - 1], ch = CH.find(x => n >= x.from && n <= x.to);
-  $('lNum').textContent = n; $('lTitle').textContent = c.n; $('lGoal').textContent = c.g; $('lChap').textContent = ch.name + ' · course ' + n + ' of 10';
+  $('lNum').textContent = n; $('lTitle').textContent = c.n; $('lGoal').textContent = c.g; $('lChap').textContent = 'Course ' + n + ' of 10, ' + ch.name;
   document.title = n + '. ' + c.n + ' · Fidara';
   const vdc = $('vidDoneCard'); if (vdc) vdc.hidden = true;
   const nub = $('nextUnlockedBanner'); if (nub) nub.hidden = true;
@@ -951,7 +953,7 @@ function paintDone() {
   if (nub) {
     if (d && cur < 10) {
       nub.hidden = false;
-      nub.innerHTML = '<span>Course ' + nextN + ' (' + L[cur].n + ') is unlocked!</span><a class="pill dark small" href="#/lesson/' + nextN + '">Start Course ' + nextN + ' →</a>';
+      nub.innerHTML = '<span>Course ' + nextN + ' (' + L[cur].n + ') is unlocked!</span><a class="pill dark small" href="#/lesson/' + nextN + '">Start Course ' + nextN + '</a>';
     } else {
       nub.hidden = true;
     }
@@ -961,7 +963,7 @@ function paintDone() {
     const nextUnlocked = isUnlocked(cur + 1);
     if (nextUnlocked) {
       $('nextL').href = '#/lesson/' + nextN;
-      $('nextL').textContent = 'Next course →';
+      $('nextL').textContent = 'Next course';
       $('nextL').className = 'pill sun small';
       $('nextL').onclick = null;
     } else {
@@ -1025,10 +1027,10 @@ function showIntro() {
   const n = nextUpN(), back = done.length > 0;
   $('introTitle').textContent = first ? (back ? 'Welcome back, ' + first + '!' : 'Hey ' + first + '! Meet Charlotte') : 'Meet Charlotte, your trainer';
   $('introSub').textContent = !back
-    ? 'Watch this short welcome first. Then Course 1 opens' + (pup ? ' and you can start teaching ' + pup + '.' : '.')
+    ? 'Watch Charlotte’s short welcome, then start Course 1' + (pup ? ' with ' + pup : '') + '.'
     : n ? 'Course ' + n + ' is next' + (pup ? ' for you and ' + pup : '') + '. Charlotte\'s welcome is here any time.'
         : 'All 10 courses are done. Great work' + (pup ? ' with ' + pup : '') + '!';
-  $('introGo').textContent = !back ? 'Start Course 1 →' : n ? 'Continue Course ' + n + ' →' : 'See my courses →';
+  $('introGo').textContent = !back ? 'Start Course 1' : n ? 'Continue Course ' + n : 'See my courses';
   $('introSkip').textContent = back ? 'Go to my courses' : 'Skip the welcome';
   const v = $('introVid'); v.controls = false; $('introPlay').hidden = false; $('introErr').hidden = true;
   window.scrollTo(0, 0);

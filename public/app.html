@@ -31,321 +31,275 @@
 <style>
 :root{
   --deep:#0F3325;--forest:#1F5C45;--leaf:#2F7A5C;--sun:#FFC93C;--sun-d:#F2B200;--red:#C8381E;
-  --cream:#F6F2E9;--paper:#FFFDF8;--line:#E2DCCB;--muted:#55705F;--mint:#E7EFE9;--pale:#CFE3D8;--ink:#12261D;
-  --r:24px;--shadow:0 1px 2px rgba(15,51,37,.06),0 12px 32px -12px rgba(15,51,37,.22);
+  --cream:#F6F2E9;--paper:#FFFDF8;--line:#E2DCCB;--field:#C9D2C6;--muted:#55705F;--mint:#E7EFE9;--pale:#CFE3D8;--ink:#12261D;
+  --pad:20px;--shadow:0 1px 2px rgba(15,51,37,.06),0 18px 40px -18px rgba(15,51,37,.28);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
 body{
   margin:0;background:var(--cream);color:var(--ink);
-  font-family:'Nunito Sans',system-ui,-apple-system,sans-serif;
-  font-size:17px;line-height:1.55;min-height:100vh;display:flex;flex-direction:column;
+  font-family:'Nunito Sans',system-ui,-apple-system,sans-serif;font-size:16.5px;line-height:1.5;
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
 }
-button,input,a{font:inherit}
+button,input,select,a{font:inherit}
 button{font-family:'Poppins',sans-serif;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
 [hidden]{display:none!important}
 a{color:var(--forest)}
-h1,h2,h3,.pop{font-family:'Poppins',sans-serif}
-em.serif{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;color:var(--sun)}
+h1,h2,h3,legend,.pop{font-family:'Poppins',sans-serif}
+svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
 
-.wrap{max-width:540px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-
-/* Top brand */
+/* ---------- header: the box lid ---------- */
 .header{
-  background:linear-gradient(160deg,#164A37,#0F3325 70%);
-  color:#fff;padding:max(22px,env(safe-area-inset-top,0px)) 18px 84px;
-  text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(165deg,#174C39,#0F3325 72%);color:#fff;position:relative;overflow:hidden;
+  padding:max(16px,env(safe-area-inset-top,0px)) 0 52px;
 }
 .header::before{
-  content:"";position:absolute;inset:0;opacity:.07;
+  content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 64 64' fill='%23fff'%3E%3Cellipse cx='14' cy='26' rx='5' ry='7'/%3E%3Cellipse cx='27' cy='14' rx='5' ry='8'/%3E%3Cellipse cx='42' cy='14' rx='5' ry='8'/%3E%3Cellipse cx='53' cy='27' rx='5' ry='7'/%3E%3Cpath d='M32 30c-9 0-17 9-17 17 0 6 5 9 10 8 4-1 5-2 7-2s3 1 7 2c5 1 10-2 10-8 0-8-8-17-17-17z'/%3E%3C/svg%3E");
-  background-size:120px;transform:rotate(-10deg) scale(1.3);pointer-events:none;
+  background-size:120px;transform:rotate(-10deg) scale(1.3);
 }
-.brand{
-  display:inline-flex;align-items:center;gap:10px;font-family:'Poppins',sans-serif;
-  font-weight:800;font-size:22px;color:#fff;text-decoration:none;letter-spacing:-.01em;
-}
-.header h1{font-weight:800;font-size:clamp(28px,7vw,38px);margin:14px 0 6px;line-height:1.15}
-.header p{color:var(--pale);margin:0;font-size:16.5px}
+.wrap{position:relative;max-width:520px;margin:0 auto;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-family:'Poppins',sans-serif;font-weight:800;font-size:21px;color:#fff;text-decoration:none;letter-spacing:-.01em}
+.step-of{font-size:14px;color:var(--pale);font-weight:600}
+/* two-part progress: Register, Install */
+.progress{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 22px;padding:0;list-style:none}
+.progress li{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.55);font-family:'Poppins',sans-serif}
+.progress li::before{content:"";display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.18);margin-bottom:7px}
+.progress li.on{color:#fff}
+.progress li.on::before,.progress li.done::before{background:var(--sun)}
+.progress li.done{color:var(--pale)}
+.header h1{font-weight:800;font-size:clamp(26px,7.4vw,34px);line-height:1.12;letter-spacing:-.02em;margin:0 0 8px;max-width:20ch;text-wrap:balance}
+.header p{color:var(--pale);margin:0;font-size:16px;max-width:36ch;text-wrap:pretty}
 
-/* Step tracker */
-.steps-pill{
-  display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;
-  margin-bottom:12px;font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--sun);
+/* ---------- the sheet ---------- */
+main{position:relative;z-index:2;margin-top:-30px;flex:1;padding:0 var(--pad) 40px}
+.card{max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:26px 26px 28px;box-shadow:var(--shadow)}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;padding:8px var(--pad) calc(28px + env(safe-area-inset-bottom,0px))}
+@media (max-width:560px){
+  body{background:var(--paper)}
+  main{padding:0;margin-top:-26px}
+  .card{border:0;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px -18px rgba(15,51,37,.45);padding:24px var(--pad) 28px}
 }
+@media (max-width:350px){:root{--pad:16px}}
 
-/* Card */
-main{position:relative;z-index:2;margin-top:-48px;padding:0 18px 48px;flex:1}
-.card{
-  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
-  padding:clamp(20px,5vw,32px);box-shadow:var(--shadow);
-}
-
-/* Form elements */
-label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;margin:0 0 6px;color:var(--ink)}
+/* ---------- form ---------- */
+fieldset{border:0;margin:0 0 22px;padding:0;min-width:0}
+legend{font-weight:700;font-size:16px;color:var(--deep);padding:0;margin:0 0 12px}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label.f{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:14.5px;margin:0 0 6px;color:var(--ink)}
 .in{
-  width:100%;padding:12px 14px;border:2px solid #CBD3C7;border-radius:14px;
-  background:#fff;min-height:50px;margin-bottom:16px;font-size:16.5px;
-  transition:border-color .15s,box-shadow .15s;
+  display:block;width:100%;margin:0;padding:12px 14px;border:2px solid var(--field);border-radius:14px;background:#fff;
+  min-height:52px;font-size:16.5px;color:var(--ink);transition:border-color .15s,box-shadow .15s;
 }
+.in::placeholder{color:#8C9A90}
 .in:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 4px rgba(47,122,92,.18)}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:480px){.grid-2{grid-template-columns:1fr}}
-
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.in[aria-invalid=true],.chips[aria-invalid=true] .chip{border-color:#C8381E}
+.agree input[aria-invalid=true]{outline:2px solid #C8381E;outline-offset:2px}
+.hint{display:block;font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.row-2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+@media (max-width:320px){.row-2{grid-template-columns:1fr}}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chip{
-  background:#fff;border:2px solid #CBD3C7;border-radius:999px;
-  padding:9px 15px;font-weight:600;font-size:13.5px;min-height:42px;
-  transition:all .15s;
+  background:#fff;border:2px solid var(--field);border-radius:14px;padding:8px 10px;min-height:48px;
+  font-weight:600;font-size:14.5px;color:var(--ink);transition:background .15s,border-color .15s,color .15s;
 }
 .chip[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+.agree{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;margin:0 0 14px;line-height:1.45;font-size:14.5px;cursor:pointer}
+.agree input{width:24px;height:24px;margin:0;accent-color:var(--forest);cursor:pointer}
+.agree a{display:inline-block}
 
-.agree{
-  display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;
-  line-height:1.45;font-size:14.5px;color:var(--ink);cursor:pointer;
-}
-.agree input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--forest);cursor:pointer}
-
-/* Buttons */
+/* ---------- buttons ---------- */
 .pill{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;border-radius:999px;padding:14px 24px;font-family:'Poppins',sans-serif;
-  font-weight:700;font-size:17px;min-height:56px;text-decoration:none;
-  border:2px solid transparent;transition:transform .15s,box-shadow .15s,background .15s;
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:999px;padding:12px 22px;
+  font-family:'Poppins',sans-serif;font-weight:700;font-size:17px;line-height:1.25;min-height:56px;text-align:center;
+  text-decoration:none;border:2px solid transparent;transition:background .15s,border-color .15s,transform .1s;
 }
-.pill:hover{transform:translateY(-1px)}
-.pill.sun{background:var(--sun);border-color:var(--sun);color:var(--deep);box-shadow:0 8px 24px -6px rgba(242,178,0,.7)}
+.pill:active{transform:scale(.985)}
+.pill.sun{background:var(--sun);border-color:var(--sun);color:var(--deep)}
 .pill.sun:hover{background:#FFD35F}
-.pill.green{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:0 8px 24px -6px rgba(31,92,69,.5)}
-.pill.line{background:transparent;border-color:var(--line);color:var(--forest);font-size:15px;min-height:46px;margin-top:12px}
-.pill.line:hover{background:var(--mint);border-color:var(--forest)}
+.pill.green{background:var(--forest);border-color:var(--forest);color:#fff}
+.pill.line{background:#fff;border-color:var(--field);color:var(--forest);font-size:16px;min-height:50px;margin-top:10px}
+.pill.line:hover{border-color:var(--forest)}
+.textlink{
+  display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;padding:6px 8px;margin:0;border:0;background:none;
+  font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:15px;color:var(--forest);text-decoration:underline;text-underline-offset:3px;text-align:center;
+}
+.textlink.quiet{color:var(--muted);font-weight:600;font-size:14.5px}
+.alt-line{text-align:center;font-size:14.5px;color:var(--muted);margin:14px 0 0}
+.alt-line .textlink{display:inline-flex;width:auto;padding:0 4px;font-size:14.5px}
 
-/* Errors & alerts */
-.msg{border-radius:14px;padding:12px 16px;margin:10px 0 16px;font-size:14.5px;font-weight:600}
+/* ---------- messages ---------- */
+.msg{border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .msg.err{background:#FDE7E2;color:#8A1F0C;border:1px solid #F8C3B8}
 .msg.ok{background:#EAF6EE;color:#0F4A23;border:1px solid #9FDAB2}
+.existing{display:grid;gap:10px}
+.existing .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.existing .pill{min-height:46px;font-size:15px;padding:8px 12px;margin:0}
 
-/* Download / Installed screen styles */
-.install-screen{text-align:center}
-.icon-box{
-  position:relative;width:96px;height:96px;margin:0 auto 16px;
-  border-radius:24px;overflow:hidden;background:#0F3325;
-  box-shadow:0 16px 36px -10px rgba(15,51,37,.4),0 0 0 1px rgba(255,255,255,.2);
-}
-.icon-box img{width:100%;height:100%;display:block;object-fit:cover}
-
-/* Status banner */
-.status-banner{
-  border-radius:18px;padding:16px 18px;margin-bottom:20px;text-align:left;
-  display:flex;gap:14px;align-items:center;
-}
-.status-banner.installed{
-  background:#EAF6EE;border:2px solid #58B478;color:#0F4A23;
-}
-.status-banner.installed .sb-icon{
-  width:44px;height:44px;border-radius:50%;background:#279B50;color:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;
-}
-.status-banner.installed b{display:block;font-size:16px;font-family:'Poppins',sans-serif}
-.status-banner.installed p{margin:2px 0 0;font-size:14px;color:#28633B}
-
-.status-banner.not-installed{
-  background:#FFF7E6;border:2px solid #F5B942;color:#7A4C00;
-}
-.status-banner.not-installed .sb-icon{
-  width:44px;height:44px;border-radius:50%;background:#E59819;color:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;
-}
-.status-banner.not-installed b{display:block;font-size:16px;font-family:'Poppins',sans-serif;color:#5E3800}
-.status-banner.not-installed p{margin:2px 0 0;font-size:14px;color:#7A4C00}
-
-/* Instruction tabs */
-.inst-tabs{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
-svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
-.inst-tab{
-  flex:1 1 auto;background:#fff;border:1.5px solid #CBD3C7;border-radius:999px;
-  padding:8px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
-  transition:all .15s;text-align:center;
-}
-.inst-tab.active{background:var(--forest);color:#fff;border-color:var(--forest)}
-
-/* Instruction box */
-.inst-box{
-  background:var(--mint);border:1px solid #D0DFC9;border-radius:20px;
-  padding:18px;margin-top:12px;text-align:left;
-}
-.inst-box h3{
-  font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--deep);
-}
-.inst-steps{margin:0;padding-left:20px;font-size:14px;color:var(--ink)}
+/* ---------- step 2 ---------- */
+.ready{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.ready .tick{width:36px;height:36px;border-radius:50%;background:#279B50;color:#fff;display:grid;place-items:center;font-size:19px}
+.ready b{display:block;font-family:'Poppins',sans-serif;font-size:16.5px;line-height:1.3}
+.ready span{display:block;font-size:14.5px;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+.app-row{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center;margin:0 0 16px}
+.app-row img{width:60px;height:60px;border-radius:15px;display:block;box-shadow:0 8px 18px -8px rgba(15,51,37,.55)}
+.app-row b{display:block;font-family:'Poppins',sans-serif;font-size:16.5px;line-height:1.25}
+.app-row span{display:block;font-size:14px;color:var(--muted)}
+.status-banner{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;border-radius:18px;padding:16px;margin:0 0 14px;background:#EAF6EE;border:2px solid #58B478;color:#0F4A23}
+.status-banner .sb-icon{width:44px;height:44px;border-radius:50%;background:#279B50;color:#fff;display:grid;place-items:center;font-size:22px}
+.status-banner b{display:block;font-family:'Poppins',sans-serif;font-size:16.5px}
+.status-banner p{margin:2px 0 0;font-size:14.5px;color:#28633B}
+.steps-box{margin-top:16px;background:var(--mint);border-radius:18px;padding:16px 18px}
+.steps-box h3{font-size:15.5px;margin:0 0 8px;color:var(--deep)}
+.inst-steps{margin:0;padding-left:20px;font-size:15px}
 .inst-steps li{margin-bottom:8px;line-height:1.45}
-.inst-tip{
-  margin-top:12px;padding:10px 12px;background:#fff;border-radius:12px;
-  font-size:13px;color:var(--muted);border:1px solid #DCE6D9;line-height:1.4;
-}
-.share-icon{
-  display:inline-block;vertical-align:middle;width:18px;height:18px;
-  border:2px solid var(--forest);border-radius:4px;position:relative;margin:0 2px;
-}
-.share-icon::after{
-  content:"";position:absolute;top:-7px;left:6px;width:2px;height:11px;background:var(--forest);border-radius:1px;
-}
+.inst-steps li:last-child{margin-bottom:0}
+.other{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.other h3{font-size:15px;margin:0 0 10px;color:var(--deep)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--mint)}
+.inst-tab{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--forest);font-weight:700;font-size:14px;padding:6px 4px;line-height:1.2}
+.inst-tab.active{background:#fff;color:var(--deep);box-shadow:0 1px 3px rgba(15,51,37,.18)}
+.after{margin-top:18px;display:grid;gap:2px}
 
-/* Toast */
+/* ---------- toast ---------- */
 .toast{
-  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));
-  transform:translateX(-50%);background:var(--deep);color:#fff;
-  font-family:'Poppins',sans-serif;font-weight:600;font-size:14.5px;
-  border-radius:18px;padding:12px 24px;box-shadow:var(--shadow);
-  max-width:calc(100vw - 32px);z-index:99;text-align:center;line-height:1.35;width:max-content;font-size:15px
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--deep);color:#fff;font-family:'Poppins',sans-serif;font-weight:600;font-size:15px;line-height:1.35;
+  border-radius:16px;padding:12px 20px;box-shadow:var(--shadow);width:max-content;max-width:calc(100vw - 32px);z-index:99;text-align:center;
 }
-
-.foot{text-align:center;color:var(--muted);font-size:13px;padding:20px 18px 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="header"><div class="wrap">
-  <a class="brand" href="/">
-    <svg width="28" height="28" viewBox="0 0 64 64" fill="#FFC93C" aria-hidden="true"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="27" cy="14" rx="7" ry="10"/><ellipse cx="42" cy="14" rx="7" ry="10"/><ellipse cx="53" cy="27" rx="7" ry="9"/><path d="M32 30c-9 0-17 9-17 17 0 6 5 9 10 8 4-1 5-2 7-2s3 1 7 2c5 1 10-2 10-8 0-8-8-17-17-17z"/></svg>
-    Fidara
-  </a>
-  <div style="margin-top:10px">
-    <span class="steps-pill" id="stepPill">Step 1 of 2 · Registration</span>
+<header class="header" data-step="1"><div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/">
+      <svg width="28" height="28" viewBox="0 0 64 64" fill="#FFC93C" aria-hidden="true"><ellipse cx="14" cy="26" rx="7" ry="9"/><ellipse cx="27" cy="14" rx="7" ry="10"/><ellipse cx="42" cy="14" rx="7" ry="10"/><ellipse cx="53" cy="27" rx="7" ry="9"/><path d="M32 30c-9 0-17 9-17 17 0 6 5 9 10 8 4-1 5-2 7-2s3 1 7 2c5 1 10-2 10-8 0-8-8-17-17-17z"/></svg>
+      Fidara
+    </a>
+    <span class="step-of" id="stepPill">Step 1 of 2</span>
   </div>
-  <h1 id="headerTitle">Register your <em class="serif">Fidara</em> box</h1>
-  <p id="headerSub">Register once to activate your 10 courses, then download the app icon to your phone.</p>
+  <ol class="progress" aria-label="Progress">
+    <li id="progReg" class="on">Register</li>
+    <li id="progInst">Install the app</li>
+  </ol>
+  <h1 id="headerTitle">Register your Fidara box</h1>
+  <p id="headerSub">It takes a minute and unlocks all 10 courses.</p>
 </div></header>
 
-<main><div class="wrap">
+<main>
 
   <!-- ================= STEP 1: REGISTRATION FORM ================= -->
   <section class="card" id="stepRegister">
-    <div id="existingBanner" class="msg ok" style="margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px" hidden>
+    <div id="existingBanner" class="msg ok existing" hidden>
       <div>
-        <b style="color:#0F4A23">Found previous registration on this device:</b>
-        <div id="existingDesc" style="font-size:13.5px;color:#28633B"></div>
+        <b>This phone already has a registration</b>
+        <div id="existingDesc" style="font-weight:600;color:#28633B"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="pill sun small" id="bUseExisting" style="min-height:38px;padding:6px 14px;font-size:13.5px">Continue to install →</button>
-        <button type="button" class="pill line small" id="bClearExisting" style="min-height:38px;padding:6px 14px;font-size:13.5px;border-color:#58B478;color:#0F4A23">Clear & Start Fresh</button>
+      <div class="btns">
+        <button type="button" class="pill green" id="bUseExisting">Continue</button>
+        <button type="button" class="pill line" id="bClearExisting">Start over</button>
       </div>
-    </div>
-
-    <div style="margin-bottom:18px">
-      <h2 style="font-size:22px;margin:0 0 4px">Your puppy's details</h2>
-      <p style="margin:0;font-size:14.5px;color:var(--muted)">Tell us about your puppy to set up your training program and save your progress.</p>
     </div>
 
     <form id="regForm" novalidate>
-      <label class="f" for="rName">Your full name</label>
-      <input class="in" id="rName" placeholder="Alex Morgan" autocomplete="name" required>
-
-      <label class="f" for="rEmail">Your email (we send your private return link here)</label>
-      <input class="in" id="rEmail" type="email" placeholder="alex@example.com" autocomplete="email" inputmode="email" required>
-
-      <div class="grid-2">
-        <div>
-          <label class="f" for="rDog">Puppy’s name</label>
-          <input class="in" id="rDog" placeholder="Buddy" required>
+      <fieldset>
+        <legend>About you</legend>
+        <div class="field">
+          <label class="f" for="rName">Full name</label>
+          <input class="in" id="rName" placeholder="Alex Morgan" autocomplete="name" required>
         </div>
-        <div>
-          <label class="f" for="rZip">5-digit ZIP code</label>
-          <input class="in" id="rZip" placeholder="10001" maxlength="5" inputmode="numeric" pattern="\d{5}" required>
+        <div class="field">
+          <label class="f" for="rEmail">Email</label>
+          <input class="in" id="rEmail" type="email" placeholder="alex@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="hEmail">
+          <span class="hint" id="hEmail">We send your private return link here.</span>
         </div>
-      </div>
+      </fieldset>
 
-      <label class="f">Puppy’s age</label>
-      <div class="chips" id="ages" role="group" aria-label="Puppy age"></div>
+      <fieldset>
+        <legend>About your puppy</legend>
+        <div class="row-2 field">
+          <div>
+            <label class="f" for="rDog">Puppy’s name</label>
+            <input class="in" id="rDog" placeholder="Buddy" required>
+          </div>
+          <div>
+            <label class="f" for="rZip">ZIP code</label>
+            <input class="in" id="rZip" placeholder="10001" maxlength="5" inputmode="numeric" pattern="\d{5}" autocomplete="postal-code" required>
+          </div>
+        </div>
+        <div class="field">
+          <span class="f" id="ageLbl" style="display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:14.5px;margin:0 0 6px">Puppy’s age</span>
+          <div class="chips" id="ages" role="group" aria-labelledby="ageLbl"></div>
+        </div>
+      </fieldset>
 
-      <label class="f" for="rReceipt">Receipt number (from your purchase or box)</label>
-      <input class="in" id="rReceipt" placeholder="e.g. 12345 or order number" required>
+      <fieldset>
+        <legend>Your box</legend>
+        <div class="field">
+          <label class="f" for="rReceipt">Receipt or order number</label>
+          <input class="in" id="rReceipt" placeholder="e.g. 12345" required aria-describedby="hReceipt">
+          <span class="hint" id="hReceipt">On your receipt, order email or packing slip.</span>
+        </div>
+      </fieldset>
 
       <label class="agree">
         <input type="checkbox" id="rConsent" required>
         <span>I agree that Verde Casa Brands may collect and use my details to manage my Fidara training account. I have read the <a href="terms.html" target="_blank" rel="noopener">Privacy Notice</a>.</span>
       </label>
-
       <label class="agree">
         <input type="checkbox" id="rMarketing">
-        <span>I’d also like to receive training tips, offers, and news by email.</span>
+        <span>Send me training tips, offers and news by email.</span>
       </label>
 
       <div id="regErr" role="alert"></div>
 
-      <button class="pill sun" id="bSubmitReg" type="submit" style="margin-top:8px">
-        Register & Continue to App Download →
-      </button>
+      <button class="pill sun" id="bSubmitReg" type="submit" style="margin-top:6px">Register and continue</button>
 
-      <p style="font-size:13.5px;color:var(--muted);text-align:center;margin:12px 0 0">
-        Already registered? <a href="javascript:void(0)" id="linkSkipToInstall">Open your account with an email code</a>
-      </p>
+      <p class="alt-line">Already registered? <a href="javascript:void(0)" class="textlink" id="linkSkipToInstall">Sign in with an email code</a></p>
     </form>
     <div id="signinBox" hidden></div>
   </section>
 
-  <!-- ================= STEP 2: DOWNLOAD / INSTALLED SCREEN ================= -->
-  <section class="card install-screen" id="stepInstall" hidden>
-    <div class="icon-box">
-      <img src="icons/icon-192.png" alt="Fidara puppy training app icon">
+  <!-- ================= STEP 2: INSTALL ================= -->
+  <section class="card" id="stepInstall" hidden>
+    <div class="ready" id="regSuccessMsg">
+      <span class="tick"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <div><b id="regSuccessTitle">Your 10 courses are ready</b><span id="regSuccessDetail">Your box is registered.</span></div>
     </div>
 
-    <h2 class="pop" style="font-size:24px;margin:0 0 4px">Fidara Puppy Training</h2>
-    <div style="color:var(--muted);font-size:14.5px;font-weight:600;margin-bottom:16px">A Verde Casa Brands company</div>
-
-    <!-- Reg confirmation banner -->
-    <div class="msg ok" id="regSuccessMsg" style="text-align:left;margin-bottom:18px">
-      <b>Registration complete</b>
-      <div id="regSuccessDetail" style="margin-top:2px">Your 10 puppy courses are now activated.</div>
-    </div>
-
-    <!-- STATE A: Icon Already Downloaded -->
+    <!-- STATE A: installed -->
     <div id="boxInstalled" hidden>
-      <div class="status-banner installed">
+      <div class="status-banner">
         <div class="sb-icon"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
         <div>
           <b>Fidara is installed</b>
-          <p>Fidara is installed on your device. Tap below to launch your courses anytime.</p>
+          <p>Open Fidara from your home screen to start your courses.</p>
         </div>
       </div>
-      <a class="pill sun" id="bOpenInstalled" href="/#/lesson/1">Open Course 1: Name recognition →</a>
-      <button class="pill line" id="bReinstall">Need to add icon again?</button>
+      <a class="pill sun" id="bOpenInstalled" href="/#/lesson/1">Start Course 1</a>
+      <button class="textlink" id="bReinstall" type="button">Show the install steps again</button>
     </div>
 
-    <!-- STATE B: Icon Ready to Download -->
+    <!-- STATE B: not installed yet -->
     <div id="boxNotInstalled">
-      <div class="status-banner not-installed">
-        <div class="sb-icon"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v5"/><path d="M12 16.5h.01"/></svg></div>
-        <div>
-          <b>Install the Fidara app</b>
-          <p>Add Fidara to your home screen so your courses open in one tap.</p>
-        </div>
+      <div class="app-row" id="appRow">
+        <img src="icons/icon-192.png" alt="">
+        <div><b>Fidara Puppy Training</b><span>Opens full screen from your home screen, with your progress saved.</span></div>
       </div>
-
-      <!-- Android / Chrome / Desktop PWA Trigger -->
-      <button class="pill sun" id="bDownloadIcon">
+      <button class="pill sun" id="bDownloadIcon" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Install Fidara
       </button>
 
-      <!-- Platform Selection Tabs -->
-      <div style="margin:22px 0 10px;text-align:left">
-        <label class="f" style="font-size:13.5px;color:var(--muted)">Installation instructions for:</label>
-        <div class="inst-tabs" role="tablist">
-          <button class="inst-tab active" id="tabIos" type="button">iPhone / iPad</button>
-          <button class="inst-tab" id="tabAndroid" type="button">Android</button>
-          <button class="inst-tab" id="tabDesktop" type="button">Computer</button>
-        </div>
-      </div>
-
-      <!-- iOS Safari Instructions -->
+      <!-- iPhone / iPad: interactive guide (ios-guide.js). Plain steps stay here in case the script cannot run. -->
       <div id="guideIos">
-        <!-- Filled by ios-guide.js. Plain steps stay here in case the script cannot run. -->
-        <div class="inst-box">
+        <div class="steps-box">
           <ol class="inst-steps">
             <li>In Safari, tap <b>Share</b> (on iOS 26 tap <b>•••</b> first, then Share).</li>
             <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
@@ -354,45 +308,43 @@ svg.ic{display:inline-block;vertical-align:-.125em;flex:none}
         </div>
       </div>
 
-      <!-- Android Instructions -->
-      <div class="inst-box" id="guideAndroid" hidden>
-        <h3>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          How to install on Android (Chrome / Samsung):
-        </h3>
+      <div class="steps-box" id="guideAndroid" hidden>
+        <h3>If the Install button does nothing</h3>
         <ol class="inst-steps">
-          <li>Tap the yellow <b>“Install Fidara”</b> button above.</li>
-          <li>If the prompt doesn't appear, tap the <b>three dots (⋮)</b> in the top-right corner of Chrome.</li>
-          <li>Select <b>“Install app”</b> or <b>“Add to Home screen”</b>.</li>
-          <li>Tap <b>Install</b> to confirm. Fidara is now installed!</li>
+          <li>Tap Chrome’s menu <b>⋮</b> at the top right.</li>
+          <li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+          <li>Tap <b>Install</b>, then open Fidara from your home screen.</li>
         </ol>
       </div>
 
-      <!-- Desktop Instructions -->
-      <div class="inst-box" id="guideDesktop" hidden>
-        <h3>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          How to install on Computer (Chrome / Edge):
-        </h3>
+      <div class="steps-box" id="guideDesktop" hidden>
+        <h3>Install on a computer</h3>
         <ol class="inst-steps">
-          <li>Look at the right side of your browser address bar (where the web address is).</li>
-          <li>Click the <b>Install</b> icon <span style="font-size:16px;font-weight:900">⊕</span> or computer icon.</li>
-          <li>Or click Chrome’s menu <b>(⋮)</b> → <b>“Install Fidara Puppy Training…”</b>.</li>
+          <li>In Chrome or Edge, find the install icon at the right end of the address bar.</li>
+          <li>Or open the browser menu <b>⋮</b> and choose <b>Install Fidara Puppy Training</b>.</li>
         </ol>
       </div>
 
-      <a class="pill line" id="bOpenBrowser" href="/#/lesson/1" style="margin-top:16px">Or open Course 1 in browser now →</a>
+      <div class="other">
+        <h3>Installing on a different device?</h3>
+        <div class="seg" role="tablist" aria-label="Device">
+          <button class="inst-tab active" id="tabIos" type="button" role="tab">iPhone</button>
+          <button class="inst-tab" id="tabAndroid" type="button" role="tab">Android</button>
+          <button class="inst-tab" id="tabDesktop" type="button" role="tab">Computer</button>
+        </div>
+      </div>
     </div>
 
-    <div style="margin-top:20px;text-align:center">
-      <a href="javascript:void(0)" id="bStartOver" style="font-size:13.5px;color:var(--muted)">Not your details? Register a different box</a>
+    <div class="after">
+      <a class="textlink" id="bOpenBrowser" href="/#/lesson/1">Continue in the browser instead</a>
+      <a class="textlink quiet" href="javascript:void(0)" id="bStartOver">Not you? Register a different box</a>
     </div>
   </section>
 
-</div></main>
+</main>
 
 <div class="foot">
-  Fidara · A Verde Casa Brands company<br>
+  Fidara, a Verde Casa Brands company.<br>
   Treats are for intermittent or supplemental feeding only. For dogs.
 </div>
 
@@ -490,22 +442,28 @@ AGES.forEach(a => {
   $('ages').appendChild(b);
 });
 
+// A marked field clears as soon as the customer changes it.
+document.getElementById('regForm').addEventListener('input', (e) => { const t = e.target; if (t.getAttribute && t.getAttribute('aria-invalid')) { t.removeAttribute('aria-invalid'); const n = (t.closest('.agree') || t).nextElementSibling; if (n && n.classList.contains('field-err')) n.remove(); } });
+$('ages').addEventListener('click', () => { if ($('ages').getAttribute('aria-invalid')) { $('ages').removeAttribute('aria-invalid'); const n = $('ages').nextElementSibling; if (n && n.classList.contains('field-err')) n.remove(); } });
+
 // ZIP validation input
 $('rZip').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); });
 
 // Update UI between Step 1 (Register) and Step 2 (Download)
 function showStep(step) {
   if (step === 'register') {
-    $('stepPill').textContent = 'Step 1 of 2 · Registration';
-    $('headerTitle').innerHTML = 'Register your <em class="serif">Fidara</em> box';
-    $('headerSub').textContent = 'Register once to activate your 10 courses, then download the app icon to your phone.';
+    $('stepPill').textContent = 'Step 1 of 2';
+    $('progReg').className = 'on'; $('progInst').className = '';
+    $('headerTitle').textContent = 'Register your Fidara box';
+    $('headerSub').textContent = 'It takes a minute and unlocks all 10 courses.';
     $('stepRegister').hidden = false;
     $('stepInstall').hidden = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else {
-    $('stepPill').textContent = 'Step 2 of 2 · Install the app';
-    $('headerTitle').innerHTML = 'Add <em class="serif">Fidara</em> to your phone';
-    $('headerSub').textContent = 'Your courses are ready. Put the icon on your screen so training is just one tap away.';
+    $('stepPill').textContent = 'Step 2 of 2';
+    $('progReg').className = 'done'; $('progInst').className = 'on';
+    $('headerTitle').textContent = 'Add Fidara to your ' + (isIOS ? (/ipad/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform) ? 'iPad' : 'iPhone') : isAndroid ? 'phone' : 'device');
+    $('headerSub').textContent = 'Your courses open from the Fidara icon, one tap away.';
     $('stepRegister').hidden = true;
     $('stepInstall').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -539,7 +497,7 @@ async function updateInstallState() {
   if (isIOS) { // iPhone: the icon cannot be opened from Safari, so point to the home screen instead
     $('boxInstalled').querySelector('b').textContent = 'Fidara is on your home screen';
     $('boxInstalled').querySelector('p').textContent = 'Close Safari and tap the Fidara icon on your home screen. Your courses open there, starting with Charlotte’s welcome.';
-    $('bOpenInstalled').className = 'pill line';
+    $('bOpenInstalled').className = 'textlink';
   }
   if (iosGuide) iosGuide.refresh();
   if (appVerified && appVerified.installed) { // confirmed by the app itself
@@ -554,6 +512,7 @@ async function updateInstallState() {
     $('boxInstalled').hidden = true;
     $('boxNotInstalled').hidden = false;
 
+    $('appRow').hidden = isIOS;
     if (isIOS) {
       setTab('ios');
       $('bDownloadIcon').hidden = true;
@@ -568,8 +527,9 @@ async function updateInstallState() {
 
   const reg = store.get('fidara_reg', null);
   if (reg && reg.name) {
-    $('regSuccessDetail').textContent = (reg.dog || 'Your puppy') + '’s 10 courses are activated. A return link was emailed to ' + reg.email + '.';
-    $('bOpenInstalled').textContent = isIOS ? 'Or continue in Safari →' : 'Start Course 1: Name recognition with ' + (reg.dog || 'puppy') + ' →';
+    $('regSuccessTitle').textContent = (reg.dog ? reg.dog + '’s' : 'Your') + ' 10 courses are ready';
+    $('regSuccessDetail').textContent = reg.synced === false ? 'Saved on this phone. We finish your sign-up when you are online.' : 'Your return link was sent to ' + reg.email + '.';
+    $('bOpenInstalled').textContent = isIOS ? 'Continue in Safari instead' : 'Start Course 1 with ' + (reg.dog || 'your puppy');
   }
 }
 
@@ -620,17 +580,34 @@ $('regForm').addEventListener('submit', async (e) => {
     zip: $('rZip').value.trim()
   };
 
-  const err = !f.name ? 'Please enter your full name.'
-    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email) ? 'Please enter a valid email address.'
-    : !f.dog ? 'Please enter your puppy’s name.'
-    : !/^\d{5}$/.test(f.zip) ? 'Please enter your 5-digit ZIP code.'
-    : !selectedAge ? 'Please select your puppy’s age.'
-    : f.receipt.length < 3 ? 'Please enter the receipt or order number from your box.'
-    : !$('rConsent').checked ? 'Please tick the authorization checkbox to register.' : '';
-
-  const showErr = (m) => { $('regErr').innerHTML = ''; if (!m) return; const d = document.createElement('div'); d.className = 'msg err'; d.textContent = m; $('regErr').appendChild(d); };
-  showErr(err);
-  if (err) return;
+  // First problem wins: the message appears under that field, which is marked and focused.
+  const checks = [
+    ['rName', !f.name, 'Enter your full name.'],
+    ['rEmail', !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email), 'Enter a valid email address, like name@example.com.'],
+    ['rDog', !f.dog, 'Enter your puppy’s name.'],
+    ['rZip', !/^\d{5}$/.test(f.zip), 'Enter your 5-digit ZIP code.'],
+    ['ages', !selectedAge, 'Choose your puppy’s age.'],
+    ['rReceipt', f.receipt.length < 3, 'Enter the receipt or order number from your box.'],
+    ['rConsent', !$('rConsent').checked, 'Tick the box to agree, so we can set up your account.']
+  ];
+  const bad = checks.find((c) => c[1]);
+  const showErr = (m, at) => {
+    document.querySelectorAll('.field-err').forEach((n) => n.remove());
+    document.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+    $('regErr').innerHTML = '';
+    if (!m) return;
+    const d = document.createElement('div'); d.className = 'msg err' + (at ? ' field-err' : ''); d.textContent = m;
+    const el = at && $(at);
+    if (!el) { $('regErr').appendChild(d); return; }
+    el.setAttribute('aria-invalid', 'true');
+    const host = at === 'rConsent' ? el.closest('.agree') : at === 'ages' ? el : el;
+    host.insertAdjacentElement('afterend', d); d.style.margin = '8px 0 0';
+    if (at === 'rConsent') d.style.margin = '-4px 0 14px';
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+    (at === 'ages' ? el.querySelector('.chip') : el).focus({ preventScroll: true });
+  };
+  showErr(bad && bad[2], bad && bad[0]);
+  if (bad) return;
 
   $('bSubmitReg').disabled = true;
   $('bSubmitReg').textContent = 'Registering your box…';
@@ -647,7 +624,7 @@ $('regForm').addEventListener('submit', async (e) => {
   let r = null, j = {};
   try { r = await postJSON(REGISTER_URL, regData, 15000); j = await r.json().catch(() => ({})); } catch (x) { r = null; }
   $('bSubmitReg').disabled = false;
-  $('bSubmitReg').textContent = 'Register & Continue to App Download →';
+  $('bSubmitReg').textContent = 'Register and continue';
 
   // Problems the customer can fix: say so and stay on the form.
   if (r && r.status === 400) return showErr(j.error || 'Please check the form and try again.');
@@ -665,7 +642,7 @@ $('regForm').addEventListener('submit', async (e) => {
   // The app sends them again later (it retries until the server answers).
   regData.synced = false;
   store.set('fidara_reg', regData);
-  toast('Saved on this phone! We will finish signing you up when you are online.', 4500);
+  toast('Saved on this phone. We finish your sign-up when you are online.', 4500);
   showStep('install');
 });
 
@@ -700,10 +677,10 @@ $('bDownloadIcon').onclick = async () => {
   } else {
     if (isIOS) {
       setTab('ios');
-      toast('Follow the iPhone instructions below to add to Home Screen', 4000);
+      toast('Follow the iPhone steps below.', 4000);
     } else {
       setTab('android');
-      toast('Tap Chrome’s menu (⋮) and choose "Install app" or "Add to Home screen"', 4500);
+      toast('Open Chrome’s menu ⋮ and choose Install app.', 4500);
     }
   }
 };
@@ -711,7 +688,7 @@ $('bDownloadIcon').onclick = async () => {
 $('bReinstall').onclick = () => {
   store.del('fidara_install_done');
   updateInstallState();
-  toast('Ready to reinstall. Follow the instructions below.');
+  toast('The install steps are below.');
 };
 
 $('linkSkipToInstall').onclick = () => openSignin($('rEmail').value.trim(), false);
@@ -748,7 +725,7 @@ if (existingReg && existingReg.name && existingReg.email && $('stepInstall').hid
   const eb = $('existingBanner');
   if (eb) {
     eb.hidden = false;
-    $('existingDesc').textContent = (existingReg.dog || 'Puppy') + ' registered under ' + existingReg.email;
+    $('existingDesc').textContent = (existingReg.dog || 'Puppy') + ', registered with ' + existingReg.email;
     $('bUseExisting').onclick = () => { const t = store.get('fidara_token', ''); if (t) goToStep2(t); else showStep('install'); };
     $('bClearExisting').onclick = clearAll;
   }
