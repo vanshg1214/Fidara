@@ -98,6 +98,14 @@ function reviewsUsed(key) {
 }
 
 const app = express();
+// TEMP diagnostic (Vercel routing): shows only URL/path-related header names and values, never tokens or cookies.
+app.use((req, res, next) => {
+  if (req.query && req.query.__route_debug === '1') {
+    const h = {}; Object.keys(req.headers).filter((k) => /url|path|matched|route|invoke|forwarded-(host|proto)|original/i.test(k) && !/token|auth|cookie|secret|signature/i.test(k)).forEach((k) => { h[k] = req.headers[k]; });
+    return res.json({ url: req.url, originalUrl: req.originalUrl, headers: h });
+  }
+  next();
+});
 if (TRUST_PROXY !== '0') app.set('trust proxy', +TRUST_PROXY || TRUST_PROXY); // real visitor IP behind Render/Railway/Fly
 app.disable('x-powered-by');
 app.use((req, res, next) => {
